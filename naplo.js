@@ -9,7 +9,28 @@ const Naplo=(()=>{
   const datum=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
   const ir=d=>`${HO[d.getMonth()]} ${d.getDate()}.`;
   const E={konnyu:'könnyű volt',jo:'éppen jó volt',nehez:'nehéz volt'};
-  function rajzol(hova){
+  /* Mentés: minden adat egy szöveges fájlban; a visszatöltés hozzáfésüli a telefonon lévőhöz, semmit nem töröl */
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  async function mentes(){
+    const m={app:'napi-torna',ido:new Date().toISOString()};for(const k of['napok','viragok','teny','szint','naplo'])m[k]=tar.get(k,k==='napok'||k==='naplo'?[]:{});
+    const f=new File([JSON.stringify(m)],`napi-torna-mentes-${nap(new Date())}.txt`,{type:'text/plain'});
+    if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')return'Nem sikerült a mentés.';return''}return'Elmentve.'}
+    const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return'A mentés a letöltések között van.';
+  }
+  function vissza(szoveg){
+    let m;try{m=obj(JSON.parse(szoveg))}catch{return'Ez nem mentés fájl.'}
+    if(m.app!=='napi-torna'||!Array.isArray(m.napok))return'Ez nem mentés fájl.';
+    const napok=Viragok.tiszta([...tar.get('napok',[]),...m.napok]),v={...obj(m.viragok),...tar.get('viragok',{})},szam=x=>Number.isFinite(x)?x:0;
+    tar.set('viragok',Object.fromEntries(Object.entries(v).filter(([d,f])=>napok.includes(d)&&Viragok.mind.includes(f))));
+    tar.set('napok',napok);Viragok.rogzit();
+    const t=tar.get('teny',{});for(const[f,n]of Object.entries(obj(m.teny)))if(Viragok.mind.includes(f)&&Number.isInteger(n)&&n>=0)t[f]=Math.max(t[f]||0,n);tar.set('teny',t);
+    const sz={};for(const[p,n]of Object.entries(obj(m.szint)))if(PR[p]&&Number.isInteger(n)&&n>=-2&&n<=1)sz[p]=n;tar.set('szint',{...sz,...tar.get('szint',{})});
+    const l=new Map();for(const e of[...(Array.isArray(m.naplo)?m.naplo:[]),...tar.get('naplo',[])])
+      if(e&&Number.isFinite(e.id)&&PR[e.p]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&/^\d{1,2}:\d\d$/.test(e.o))l.set(e.id,{id:e.id,d:e.d,o:e.o,p:+e.p,n:szam(e.n)||1,m:szam(e.m),mp:szam(e.mp),...(e.v&&{v:1}),...(Object.hasOwn(E,e.e||'')&&{e:e.e})});
+    tar.set('naplo',[...l.values()].sort((a,b)=>a.id-b.id).slice(-1500));
+    return`Visszatöltve. Összesen ${napok.length} tornás nap van meg.`;
+  }
+  function rajzol(hova,uzenet=''){
     // a véletlen, fél percnél rövidebb indításokat nem mutatja
     const l=tar.get('naplo',[]).filter(e=>e&&PR[e.p]&&(e.m||e.mp>=30)),kesz=new Set(tar.get('napok',[])),resz=new Set(l.map(e=>e.d));
     const ma=new Date();ma.setHours(12,0,0,0);const vissza=n=>{const d=new Date(ma);d.setDate(d.getDate()-n);return d};
@@ -31,7 +52,11 @@ const Naplo=(()=>{
     const lista=l.slice().reverse().map(e=>`<li><b>${ir(datum(e.d))} ${e.o}</b> ${PR[e.p].nev}<br>${e.m}/${e.n} gyakorlat, ${e.mp<60?'1 percnél rövidebb':Math.round(e.mp/60)+' perc'}${e.v?'':', abbahagyta'}${e.e?', '+E[e.e]:''}</li>`);
     hova.innerHTML=`<h1>Napló</h1>${elso?`<p>Az utolsó ${ablak} napból <b>${db} napon</b> tornázott. Utoljára: <b>${ota?ota===1?'tegnap':ota+' napja':'ma'}</b>. Leghosszabb kihagyás: <b>${szunet} nap</b>. Összesen <b>${napok.length} nap</b>, ${ir(datum(elso))} óta.</p>`:'<p>Még nincs befejezett torna.</p>'}
 ${honapok.length?`<h2>Hónapok</h2>${tobb(honapok,6,'Korábbi hónapok',ul)}`:''}<h2>Hetek</h2><div>${tobb(hetek,12,'Korábbi hetek')}</div><p class="njel"><i class="jo"></i> megvolt <i class="fel"></i> elkezdte, de a felénél kevesebb</p>
-${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${lista.length?`<h2>Alkalmak</h2>${tobb(lista,20,'Korábbi alkalmak',ul)}`:''}`;
+${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${lista.length?`<h2>Alkalmak</h2>${tobb(lista,20,'Korábbi alkalmak',ul)}`:''}
+<h2>Biztonsági mentés</h2><p>Ha új telefon lesz, vagy törlődik az app, ebből minden visszatölthető.</p><p id="mentuzenet" role="status">${uzenet}</p><button id="mentes">Mentés</button><button id="visszatolt">Visszatöltés</button><input id="mentfajl" type="file" hidden>`;
+    const u=t=>{$('mentuzenet').textContent=t};
+    $('mentes').onclick=async()=>u(await mentes());$('visszatolt').onclick=()=>$('mentfajl').click();
+    $('mentfajl').onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>5e6)return u('Ez nem mentés fájl.');const t=vissza(await f.text());rajzol(hova,t);$('mentuzenet').scrollIntoView({block:'center'})};
   }
-  return{indul,halad,esett,rajzol};
+  return{indul,halad,esett,rajzol,vissza};
 })();

@@ -171,7 +171,7 @@ const fele=()=>megvolt.size>=PR[prog].gy.length/2;
 function vege(korabban){
   leall();Naplo.halad(megvolt.size,aktiv,!korabban);let uj='';ujvirag=null;const jo=fele(),
     zaro=P.fold?'Fordulj az oldaladra, és lassan ülj fel. Ülj egy kicsit az ágy szélén, mielőtt felállsz.':'Igyál egy kis vizet, és pihenj egy kicsit.';
-  if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k);uj=Kert.merfoldko(k);ujvirag={jeles:uj}}}
+  if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k);Viragok.rogzit();uj=Kert.merfoldko(k);ujvirag={jeles:uj}}}
   lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
   $('vegeszoveg').textContent=jo?zaro:(P.fold?zaro+' ':'')+'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.';
   if($('esett')){$('esett').hidden=!jo;$('esettvalasz').textContent=''}
@@ -218,4 +218,5 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.ready.then(()=>$('offline').hidden=false);
 }
 navigator.storage?.persist?.().catch(()=>{});
+Viragok.rogzit();
 tar.get('elfogadta2',false)?home():(hangGomb(),mutat('biz'));

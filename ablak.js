@@ -199,13 +199,20 @@ const Viragok=(()=>{
     const[e,h,n]=s.split('-').map(Number),d=new Date(e,h-1,n,12);return d.getMonth()===h-1&&d.getDate()===n}))].sort();
   // napok: a tiszta() listája; a nap sorszáma a helye benne, így egy nap virága később már nem változik
   function faj(ev,ho,nap,napok=[]){ // ho: 0-11, mint a Date-ben
-    const t=napok.indexOf(new Date(Date.UTC(ev,ho,nap)).toISOString().slice(0,10))+1;
+    const s=new Date(Date.UTC(ev,ho,nap)).toISOString().slice(0,10),t=napok.indexOf(s)+1,regi=t&&tar.get('viragok',{})[s];
+    if(regi&&Object.hasOwn(F,regi))return regi;
     if(t===1||t%50===25)return ELSO; // a kert legelső virága, később a 25., 75., 125. napon tér vissza
     if(t&&t%50===0)return RITKA[(t/50-1)%RITKA.length];
     if(t&&t%10===0)return KULON[(t/10-Math.floor(t/50)-1)%KULON.length];
     const d=Math.round(Date.UTC(ev,ho,nap)/864e5)+3,h=Math.floor(d/7),g=([1,3,2,5,4,6][h%6]*(d%7)+h*3)%7,c=SZIN[g];
     // hat hét alatt minden sor körbeér; a páros sorok visszafelé haladnak, és körönként eltolódnak, hogy mindig más virágok találkozzanak; egy fajta legalább három hetet pihen
     const n=(h+Math.floor(h/6)*(g%3))%6;return c[g%2?n:5-n];
+  }
+  // minden tornás nap virágát elmentjük, így egy későbbi frissítés új virágai a régi napokat nem írják át; fajtát ezért törölni nem szabad
+  function rogzit(){
+    const l=tiszta(tar.get('napok',[])),v=tar.get('viragok',{}),uj=l.filter(s=>!Object.hasOwn(v,s));if(!uj.length)return;
+    for(const s of uj){const[e,h,n]=s.split('-').map(Number);v[s]=faj(e,h-1,n,l)}
+    tar.set('viragok',v);
   }
   // kerti rajz: 40×40-es mező, a talaj y=40-nél
   function kert(f){
@@ -239,7 +246,7 @@ const Viragok=(()=>{
     const r=ablak(f,{kiralyliliom:22,frezia:24}[f]||0,{kiralyliliom:1.6,frezia:1.45}[f]||1),g=rang(f);   // ezeknek itt több a hely, mint az ablakban
     return`${r[0]}<g class="virag mai">${r[1]}</g>${r[2]}<g transform="translate(0 -212)">${nagycserep(0,g,!g)}</g>`;
   }
-  return{faj,tiszta,rang,cserep,nagycserep,nagy,kert,ablak,nev:f=>F[f][0],mind:Object.keys(F)};
+  return{faj,rogzit,tiszta,rang,cserep,nagycserep,nagy,kert,ablak,nev:f=>F[f][0],mind:Object.keys(F)};
 })();
 
 /* ---------- Virágos ablak ---------- */
