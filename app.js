@@ -57,14 +57,18 @@ document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target
 function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
 function home(){
   const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Szép napot!':'Szép estét!';
-  const n=lada('lada'),m=tar.get('napok',[]).length?NAPI[new Date().getDay()]:0;
-  $('het').textContent=n?`Ezen a héten ${n} napon tornáztál, ennyi virág nyílt ki.`:'Minden tornás nap kinyílik egy virág az ablakban.';
-  $('indit').innerHTML=`Kezdjük!<small>${PR[m].nev}, ${perc(PR[m])} perc</small>`;$('indit').onclick=()=>kezd(m);
-  $('masik').innerHTML=PR.map((p,i)=>i===m?'':`<button data-i="${i}"><span>${p.nev}</span><span>${perc(p)} perc</span></button>`).join('');
+  const n=lada('lada'),k=tar.get('napok',[]),ma=k.includes(nap(new Date())),napi=k.length?NAPI[new Date().getDay()]:0,
+    m=ma?(napi===2?0:2):napi; // ha ma már tornázott, csak könnyűt ajánl ráadásnak
+  $('maicim').textContent=ma?'Mára megvolt a torna!':'A mai tornád';
+  $('mai').textContent=ma?'Holnap új torna vár.':`${PR[m].nev}, ${perc(PR[m])} perc`;
+  $('indit').innerHTML=ma?`Még egyet!<small>${PR[m].nev}, ${perc(PR[m])} perc</small>`:'Kezdjük!';$('indit').onclick=()=>kezd(m);
+  $('het').textContent=n?`A héten ${n>1?n:'egy'} napon tornáztál.`:'Minden tornás nap kinyílik egy virág az ablakban.';
+  $('masik').innerHTML=PR.map((p,i)=>`<button data-i="${i}"><span>${p.nev}<small>${p.mi}</small></span><span>${perc(p)} perc</span></button>`).join('');
   hangGomb();mutat('home');
 }
 $('masik').onclick=e=>{const b=e.target.closest('button');if(b)kezd(+b.dataset.i)};
 if($('kertgomb')){$('kertgomb').onclick=()=>{Kert.rajzol($('kertlap'));mutat('kert')};$('kertvissza').onclick=home}
+$('masikgomb').onclick=()=>mutat('valaszt');$('valasztvissza').onclick=home;
 $('ertem').onclick=()=>{tar.set('elfogadta2',true);home()};
 $('bizgomb').onclick=()=>mutat('biz');
 

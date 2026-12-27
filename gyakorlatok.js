@@ -26,8 +26,8 @@ const GY={
  vadli:{nev:'Vádlinyújtás',le:'Lassan állj fel, és kapaszkodj két kézzel. Lépj hátra az egyik lábaddal, a sarkad maradjon lent. Az elülső térded hajoljon be.',allva:1,f:oldalrol,poz:[al(),al({csipo:[142,200],dol:4,lab:[T(74,FOLD),T(162,FOLD)]})],ido:[2],tart:12,db:4,valt:1,mp:1}
 };
 const PR=[
- {nev:'Ülő torna',gy:['vall','menet','fej','box','kar','terd','boka','legzes']},
- {nev:'Erő és egyensúly',gy:['menet','boka','felall','sarok','hatra','oldal','egyens','legzes']},
- {nev:'Nyújtás',gy:['vall','menet','fej','mell','dol','comb','vadli','legzes']}
+ {nev:'Ülő torna',mi:'Végig széken ülve.',gy:['vall','menet','fej','box','kar','terd','boka','legzes']},
+ {nev:'Erő és egyensúly',mi:'Állva, kapaszkodva.',gy:['menet','boka','felall','sarok','hatra','oldal','egyens','legzes']},
+ {nev:'Nyújtás',mi:'Lassú, lazító mozdulatok.',gy:['vall','menet','fej','mell','dol','comb','vadli','legzes']}
 ];
 const NAPI=[2,1,0,1,2,1,0]; // vasárnaptól szombatig; erő hétfőn, szerdán, pénteken, köztük könnyebb nap

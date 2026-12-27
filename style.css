@@ -28,7 +28,13 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #home{gap:14px}
 #koszon{margin:4px 0 2px}
 #lada,#lada2{width:auto;aspect-ratio:390/282;clip-path:inset(0 0 .7px 0);margin:0 calc(-1*var(--jobb)) 0 calc(-1*var(--bal));background:var(--vaszon) 50% 6px;font-family:var(--cim)}
-.masik{display:grid;gap:12px}
+.masik{display:grid;gap:14px}
+.masik button{min-height:92px}
+.masik small{display:block;font-size:19px;font-weight:500;color:var(--tinta)}
+#maidoboz{border-top:3px solid var(--kek);padding-top:12px}
+#masikgomb{width:100%}
+#valaszt{gap:18px}
+#valasztvissza{width:100%;min-height:72px;font-size:24px;margin-top:auto}
 .masik button{justify-content:space-between;width:100%;text-align:left}
 .masik span:last-child{font-weight:500;color:var(--tinta);flex:none;padding-left:10px}
 .also{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:8px;margin-top:auto}
