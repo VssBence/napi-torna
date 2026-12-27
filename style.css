@@ -1,0 +1,46 @@
+:root{color-scheme:light;--kek:#1d3678;--piros:#c4212f;--tinta:#14213f;--fal:#fff;--halvany:#e9eefb}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--fal);color:var(--tinta);font:21px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+section{display:none;min-height:100%;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));max-width:560px;margin:0 auto}
+section.on{display:flex}
+h1{font-size:34px;line-height:1.1;margin:0}
+h2{font-size:29px;line-height:1.15;margin:0}
+p{margin:0}
+button,.gomb{font:inherit;font-weight:700;border:0;border-radius:18px;min-height:64px;padding:10px 18px;background:var(--halvany);color:var(--kek);display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;cursor:pointer}
+button:active{transform:scale(.98)}
+button:focus-visible,.gomb:focus-visible{outline:4px solid #f0b429;outline-offset:2px}
+.fo{background:var(--piros);color:#fff;font-size:29px;min-height:92px;width:100%;flex-direction:column;line-height:1.15}
+.fo small{font-size:20px;font-weight:600}
+svg{display:block;width:100%}
+#home{padding-top:0;gap:14px}
+.kep{margin:0 -18px;background:var(--kek) radial-gradient(circle,#ffffff55 2px,transparent 2.6px) 0 0/22px 22px;padding:max(14px,env(safe-area-inset-top)) 18px 0}
+.kep h1{color:#fff;margin:6px 0 12px;background:var(--kek);display:inline-block;padding:4px 10px 6px 0;border-radius:0 12px 12px 0}
+#lada{max-height:35vh;margin:0 auto}
+.masik{display:grid;gap:12px}
+.masik button{justify-content:space-between;width:100%;text-align:left}
+.masik span:last-child{font-weight:500;flex:none;padding-left:10px}
+.also{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.also button{font-size:19px;padding:8px}
+#telepit{border:3px solid var(--kek);border-radius:18px;padding:14px 16px;font-size:19px}
+#telepit ol{margin:8px 0;padding-left:26px}
+#play{height:100%;min-height:0;gap:8px}
+.sor{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sor button{min-height:54px;font-size:19px;padding:6px 14px}
+.szinpad{flex:1 1 0;min-height:170px;position:relative;background:var(--halvany);border-radius:22px;overflow:hidden}
+.szinpad svg{position:absolute;inset:0;height:100%;overflow:visible}
+#szam{position:absolute;right:16px;top:8px;font-size:76px;font-weight:800;line-height:1;color:var(--piros);font-variant-numeric:tabular-nums;text-align:right}
+#szam small{display:block;font-size:19px;color:var(--tinta);font-weight:600}
+#leiras{min-height:4.2em}
+#allapot{font-weight:700;color:var(--kek)}
+.vez{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px}
+.vez button{min-height:80px;font-size:17px;padding:6px 2px}
+#szunet{background:var(--piros);color:#fff;font-size:24px}
+#biz ul{padding-left:26px;margin:0}#biz li{margin:0 0 10px}
+#biz,#vege{gap:18px}
+.veszely{background:#fdeaec;border-radius:18px;padding:16px;display:grid;gap:12px}
+.veszely .gomb{background:#fff;color:var(--piros);border:3px solid var(--piros)}
+#vege{justify-content:center;text-align:center}
+dialog{border:0;border-radius:24px;padding:24px;width:min(88vw,420px);color:var(--tinta)}
+dialog::backdrop{background:#0b1736b0}
+dialog button{width:100%;margin-top:14px}

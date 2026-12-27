@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Napi torna</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d3678">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Napi torna">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="biz">
+  <h1>Mielőtt elkezdi</h1>
+  <ul>
+    <li>Ha beteg, elesett mostanában, vagy műtötték, előbb kérdezze meg az orvosát.</li>
+    <li>Stabil, négylábú széket használjon. Támassza a falhoz, hogy ne csússzon el.</li>
+    <li>Vegyen fel zárt, nem csúszós cipőt.</li>
+    <li>Csak addig mozduljon, amíg jólesik. Fájdalomig soha ne menjen el.</li>
+    <li>Lélegezzen végig nyugodtan, ne tartsa vissza a levegőt.</li>
+  </ul>
+  <div class="veszely">
+    <p><b>Azonnal hagyja abba,</b> ha szédül, fáj vagy szorít a mellkasa, vagy nem kap levegőt. Üljön le. Ha nem múlik el gyorsan, hívjon segítséget.</p>
+    <a class="gomb" href="tel:112">Segélyhívás: 112</a>
+  </div>
+  <button class="fo" id="ertem">Értem</button>
+</section>
+
+<section id="home">
+  <div class="kep"><h1 id="koszon">Jó napot!</h1><svg id="lada" viewBox="0 0 360 236" role="img"></svg></div>
+  <p id="het"></p>
+  <button class="fo" id="indit"></button>
+  <div class="masik" id="masik"></div>
+  <div id="telepit" hidden>
+    <b>Telepítés iPhone-ra</b>
+    <ol><li>Nyissa meg ezt az oldalt a Safariban.</li><li>Koppintson a Megosztás gombra (négyzet, felfelé nyíllal).</li><li>Válassza ezt: Főképernyőhöz adás.</li><li>Nyissa meg egyszer az új ikonról, még internettel.</li></ol>
+  </div>
+  <p id="offline" style="font-size:18px"></p>
+  <div class="also"><button id="hang1"></button><button id="bizgomb">Biztonság</button></div>
+</section>
+
+<section id="play">
+  <div class="sor"><button id="kilep">Kilépés</button><b id="hanyadik"></b><button id="hang2"></button></div>
+  <div class="szinpad"><svg id="figura" viewBox="0 -30 360 395" aria-hidden="true"></svg><div id="szam"></div></div>
+  <h2 id="nev"></h2>
+  <p id="leiras"></p>
+  <p id="allapot"></p>
+  <div class="vez"><button id="elozo">Előző</button><button id="szunet"></button><button id="kovetkezo">Következő</button></div>
+</section>
+
+<section id="vege">
+  <h1 id="vegecim"></h1>
+  <svg id="lada2" viewBox="0 0 360 236" role="img"></svg>
+  <p id="vegeszoveg"></p>
+  <button class="fo" id="kesz">Kész</button>
+</section>
+
+<dialog id="kerdes"><h2>Abbahagyja a tornát?</h2><button class="fo" id="folytat">Folytatom</button><button id="megis">Kilépek</button></dialog>
+
+<script src="figura.js"></script>
+<script src="gyakorlatok.js"></script>
+<script src="ablak.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
