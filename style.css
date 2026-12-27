@@ -91,9 +91,10 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #leiras{font-size:clamp(20px,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.0275),24px);min-height:4.14em}
 #allapot{font-size:19px;letter-spacing:-.02em;font-weight:700;color:var(--kek)}
 #allapot.lepes{font:700 30px/1 var(--cim);letter-spacing:0;color:var(--pirosbetu);text-align:center}
-.vez{display:grid;grid-template-columns:1fr 1.35fr 1.15fr;gap:8px;margin-top:4px}
-.vez button{min-height:76px;font-size:18px;padding:6px 2px}
-#szunet{font-size:min(5.5vw,23px)}
+.vez{display:grid;grid-template-columns:1fr 1.7fr 1.08fr;gap:8px;margin-top:4px;align-items:center}
+.vez button{min-height:56px;font-size:min(17px,4.5vw);padding:4px 1px;border-width:1.5px;border-bottom-width:3px}
+.vez #szunet{min-height:76px;border-width:2px;border-bottom-width:5px}
+.vez #szunet{font-size:min(5.5vw,25px)}
 
 /* Biztonság */
 #biz{gap:calc(14px*var(--n,1));font-size:calc(21px*var(--n,1))}

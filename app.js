@@ -125,8 +125,13 @@ function indit(){lep('go');varo=hang?1.2:0;mond('Akkor kezdjük!');if(g.szol)mon
 function lep(f){valt();szolt='';varo=0;fazis=f;t=0;mondva=-1;felirat()}
 $('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){indit()}else if(fazis==='ford'){lep('go');mond('Most a másik lábaddal.')}else szunet(true)};
 $('elozo').onclick=()=>gyak(Math.max(0,ix-1));
+// a gyakorlatok maguktól követik egymást; kihagyni csak megerősítéssel lehet, közben áll a torna
+let kihagySzunet;
+$('kihagy').onclick=()=>{if(fazis==='jo'){tovabb();return}kihagySzunet=all;szunet(true);valt();$('kihagyjam').showModal()};
+const megse=()=>{$('kihagyjam').close();valt();szunet(kihagySzunet)};
+$('megcsinalom').onclick=megse;$('kihagyjam').oncancel=e=>{e.preventDefault();megse()};
 // ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
-$('kovetkezo').onclick=()=>{if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvolt.add(ix);tovabb()};
+$('kihagyom').onclick=()=>{$('kihagyjam').close();all=kihagySzunet;ebren(true);if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvolt.add(ix);tovabb()};
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
 // vezényszavak: az elején „Fel… Le.”, a végén „Még kettő!”, „Utolsó!”
 let szolt='';
