@@ -40,5 +40,5 @@ function lada(id){
   s+='<path d="M8 214H382V268H8Z" fill="#e8dfcf"/><path d="M8 214H382V220H8Z" fill="#fbf8f2"/><path d="M8 214H382M8 220.5H382M8 214V268M382 214V268" stroke="#8d7f66" stroke-width="1.2" fill="none"/><path d="M0 268H390V282H0Z" fill="#fbf8f2"/><path d="M0 268H390M0 280.6H390" stroke="#8d7f66" stroke-width="1.2"/>';
   h.forEach((v,i)=>{const x=X(i);if(i===ma)s+=`<rect x="${x-23}" y="226" width="46" height="36" rx="2" fill="#1d3678"/>`;
     s+=`<text x="${x}" y="252" text-anchor="middle" font-size="22" font-weight="700" fill="${i===ma?'#fff':'#14213f'}">${N[i]}</text>`});
-  $(id).innerHTML=s;$(id).setAttribute('aria-label',`Ezen a héten ${n} napon tornázott`);return n;
+  $(id).innerHTML=s;$(id).setAttribute('aria-label',`Ezen a héten ${n} napon tornáztál`);return n;
 }

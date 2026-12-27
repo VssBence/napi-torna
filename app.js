@@ -56,9 +56,9 @@ let valtas=-1e9;const valt=()=>{valtas=performance.now()};
 document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
 function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
 function home(){
-  const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Jó napot!':'Jó estét!';
+  const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Szép napot!':'Szép estét!';
   const n=lada('lada'),m=tar.get('napok',[]).length?NAPI[new Date().getDay()]:0;
-  $('het').textContent=n?`Ezen a héten ${n} napon tornázott, ennyi virág nyílt ki.`:'Minden tornás nap kinyílik egy virág az ablakban.';
+  $('het').textContent=n?`Ezen a héten ${n} napon tornáztál, ennyi virág nyílt ki.`:'Minden tornás nap kinyílik egy virág az ablakban.';
   $('indit').innerHTML=`Kezdjük!<small>${PR[m].nev}, ${perc(PR[m])} perc</small>`;$('indit').onclick=()=>kezd(m);
   $('masik').innerHTML=PR.map((p,i)=>i===m?'':`<button data-i="${i}"><span>${p.nev}</span><span>${perc(p)} perc</span></button>`).join('');
   hangGomb();mutat('home');
@@ -77,16 +77,16 @@ function gyak(i){
   valt();  ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
   $('elozo').style.visibility=i?'visible':'hidden';
-  mond(g.nev+'. '+g.le);if(megvar())mond('Ha a helyén van, nyomja meg a Kezdhetjük gombot.',false);if(all)szunet(false);felirat();
+  mond(g.nev+'. '+g.le);if(megvar())mond('Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.',false);if(all)szunet(false);felirat();
 }
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
-  $('allapot').textContent=all?'Szünet. Pihenjen nyugodtan.':fazis==='elo'?megvar()?'Nem kell sietni. Ha a helyén van, nyomja meg a Kezdhetjük gombot.':'Nézze meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan forduljon meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábával.':'Csináljuk együtt!'):'Nagyon jó!';
+  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?megvar()?'Nem kell sietni. Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Nézd meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':'Csináljuk együtt!'):'Nagyon jó!';
   if(fazis!=='go')$('szam').innerHTML='';
 }
 function szunet(b){all=b;if(b)csend();ebren(!b);felirat()}
 function lep(f){valt();fazis=f;t=0;mondva=-1;felirat()}
-$('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){lep('go');mond('Kezdjük!')}else if(fazis==='ford'){lep('go');mond('Most a másik lábával.')}else szunet(true)};
+$('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){lep('go');mond('Kezdjük!')}else if(fazis==='ford'){lep('go');mond('Most a másik lábaddal.')}else szunet(true)};
 $('elozo').onclick=()=>gyak(Math.max(0,ix-1));
 // ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
 $('kovetkezo').onclick=()=>{if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,szint(prog))/2)megvolt.add(ix);tovabb()};
@@ -108,7 +108,7 @@ function kor2(most){
     if(g.mp){
       const m=Math.ceil(g.tart-(u-o)),bent=u>=o&&u<o+g.tart;
       $('szam').innerHTML=bent?`${m}<small>másodperc</small>`:'';
-      if(bent&&mondva!==n){mondva=n;mond('Tartsa meg, és lélegezzen nyugodtan.')}
+      if(bent&&mondva!==n){mondva=n;mond('Tartsd meg, és lélegezz nyugodtan.')}
       if(!bent&&u>=o&&mondva===n&&n+1<db){mondva=n+.5;mond(g.valt?'Most a másik oldal.':'Még egyszer.')}
     }else{
       const k=u>=o*.8?n+1:n;$('szam').innerHTML=k?`${k}<small>/ ${db}</small>`:'';
@@ -122,16 +122,16 @@ function vege(){
   leall();let uj='';const jo=megvolt.size>=P.gy.length/2;
   if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k.slice(-4000));uj=typeof Kert==='undefined'?'':Kert.merfoldko(k)}}
   lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
-  $('vegeszoveg').textContent=jo?'Kinyílt a mai virága. '+(uj?uj+' ':'')+'Igyon pár korty vizet, és pihenjen egy kicsit.':'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálja.';
+  $('vegeszoveg').textContent=jo?'Kinyílt a mai virágod. '+(uj?uj+' ':'')+'Igyál pár korty vizet, és pihenj egy kicsit.':'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.';
   if($('esett')){$('esett').hidden=!jo;$('esettvalasz').textContent=''}
-  mutat('vege');if(jo)mond('Mára megvolt a torna! Igyon pár korty vizet, és pihenjen egy kicsit.');
+  mutat('vege');if(jo)mond('Mára megvolt a torna! Igyál pár korty vizet, és pihenj egy kicsit.');
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('#esett button');if(!b)return;
   const regi=szint(prog),uj=Math.max(-2,Math.min(1,regi+({konnyu:1,nehez:-1}[b.dataset.e]||0)));
   tar.set('szint',{...tar.get('szint',{}),[prog]:uj});
   const v=uj>regi?'Köszönöm! Legközelebb egy kicsivel több ismétlés lesz.':uj<regi?'Köszönöm! Legközelebb kevesebb ismétlés lesz.':
-    b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Nyugodtan tartson közben szünetet.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
+    b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Nyugodtan tarts közben szünetet.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
   $('esett').hidden=true;$('esettvalasz').textContent=v;mond(v);
 });
 $('kesz').onclick=()=>{csend();home()};

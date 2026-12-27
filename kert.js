@@ -1,4 +1,4 @@
-/* ---------- Virágoskert: a hónap tornás napjai ---------- */
+/* ---------- Virágoskert: a hónap tornás napodi ---------- */
 const Kert=(()=>{
   const Z='#3f7a4a',SZ='#234c2d',V='#86b184';
   const HO='január február március április május június július augusztus szeptember október november december'.split(' ');
@@ -90,7 +90,7 @@ const Kert=(()=>{
     const ez=ma.slice(0,7),elso=(napok[0]||ma).slice(0,7),kulcs=nap(new Date(ev,ho,1,12)).slice(0,7),mostani=kulcs===ez;
     const nyilt=new Set(napok.filter(s=>s.startsWith(kulcs)).map(s=>+s.slice(8))),n=nyilt.size,faj=FAJ[ho];
     const hossz=new Date(ev,ho+1,0,12).getDate(),eltol=(new Date(ev,ho,1,12).getDay()+6)%7,mai=mostani?most.getDate():0;
-    const mondat=n?`${nagy(ban(ho))} ${mostani?'eddig ':''}${n>1?n:'egy'} napon tornázott, ${n>1?'ennyi':'egy'} ${faj} nyílt a kertjében.`:mostani?`${nagy(ban(ho))} ${faj} nyílik a kertjében.`:`${nagy(ban(ho))} pihent a kert.`;
+    const mondat=n?`${nagy(ban(ho))} ${mostani?'eddig ':''}${n>1?n:'egy'} napon tornáztál, ${n>1?'ennyi':'egy'} ${faj} nyílt a kertedben.`:mostani?`${nagy(ban(ho))} ${faj} nyílik a kertedben.`:`${nagy(ban(ho))} pihent a kert.`;
     let racs='';
     for(let i=1;i<=hossz;i++)racs+=`<div class="kert-nap${i===mai?' kert-ma':''}"${i===1?` style="grid-column:${eltol+1}"`:''}><div class="kert-hely">${nyilt.has(i)?'<svg viewBox="0 0 40 40"><use href="#kert-virag"/></svg>':''}</div><span>${i}</span></div>`;
     const cimke=`${ev}. ${HO[ho]}. `+(n?`Tornás napok: ${[...nyilt].map(i=>i+'.').join(', ')} `:'')+(mai?`Ma ${HO[ho]} ${mai}. van.`:'');
@@ -114,13 +114,13 @@ const Kert=(()=>{
     fest();
   }
 
-  const MF={1:'Ma nyílt ki a kertje első virága.',5:'Ez már az ötödik tornás napja, öt virág nyílt a kertjében.',10:'Ez már a tizedik tornás napja, szépen virágzik a kertje.',
-    25:'Ez már a huszonötödik tornás napja, gyönyörű a kertje.',50:'Ez már az ötvenedik tornás napja, ötven virág nyílt a kertjében.',100:'Ez már a századik tornás napja, száz virág nyílt a kertjében.'};
+  const MF={1:'Ma nyílt ki a kerted első virága.',5:'Ez már az ötödik tornás napod, öt virág nyílt a kertedben.',10:'Ez már a tizedik tornás napod, szépen virágzik a kerted.',
+    25:'Ez már a huszonötödik tornás napod, gyönyörű a kerted.',50:'Ez már az ötvenedik tornás napod, ötven virág nyílt a kertedben.',100:'Ez már a századik tornás napod, száz virág nyílt a kertedben.'};
   function merfoldko(napok){
     const n=tiszta(napok).length;
     if(MF[n]||!n||n%50)return MF[n]||'';
     // névelő: ötszáz…, ezer… előtt „az”
-    return`Ez már ${/^5/.test(n)||(n>=1000&&n<2000)?'az':'a'} ${n}. tornás napja, csodaszép a kertje.`;
+    return`Ez már ${/^5/.test(n)||(n>=1000&&n<2000)?'az':'a'} ${n}. tornás napod, csodaszép a kerted.`;
   }
   return{rajzol,merfoldko};
 })();
