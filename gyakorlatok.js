@@ -136,7 +136,7 @@ SOROK.forEach((s,k)=>{for(let j=1;j<=5;j++){
   const m=s.m.slice(0,j),poz=[s.alap],ido=[],lepes=[];
   m.forEach((q,i)=>{for(const[p,mp]of q[1]){poz.push(p);ido.push(mp);lepes.push(i)}ido.push(q[2]);lepes.push(i);if(i<m.length-1)poz.push(s.alap)});
   GY[`sor${k}${j}`]={f:s.f,hurok:1,poz,ido,lepes:lepes.map(i=>m[i][0]),tart:.3,valt:1,szol:1,sor:s.m.map(q=>q[0]),kesz:j, // szol: a hang a lépések nevét mondja, nem a számolást
-    db:[4,4,4,4,8][j-1],nev:['Első mozdulat','Két mozdulat','Három mozdulat','Mind a négy','Egyben az egész'][j-1],le:s.le[j-1]};
+    db:[4,4,4,4,8][j-1],nev:['Első mozdulat','Második mozdulat','Harmadik mozdulat','Negyedik mozdulat','Egyben az egész'][j-1],le:s.le[j-1]};
 }});
 const hetSzam=(d=new Date())=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7),hetSora=()=>hetSzam()%SOROK.length;
 // ujra: a második kör gyakorlatai, a levezetés (az utolsó veg darab) előtt; ha nehéz volt a torna, csak egy kör van
