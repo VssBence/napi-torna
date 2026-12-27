@@ -68,6 +68,8 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #naplo i.jo{background:var(--kek);border-color:var(--kek);color:#fff;font-weight:700}
 #naplo i.fel{background:#f3d58a;border-color:#b98a1c}
 #naplo i.jovo{border-style:dotted;opacity:.5}
+#mentkep{display:block;width:100%;height:auto;border:1.5px solid var(--vonal)}
+#mentkep[hidden]{display:none}
 #naplo summary{font-weight:700;color:var(--kek);padding:12px 0;min-height:44px}
 .njel i{display:inline-block;width:22px;height:22px!important;vertical-align:-5px}
 .njel .fel{margin-left:12px}
