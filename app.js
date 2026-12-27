@@ -183,7 +183,7 @@ document.addEventListener('click',e=>{
   const regi=szint(prog),uj=Math.max(-2,Math.min(1,regi+({konnyu:1,nehez:-1}[b.dataset.e]||0)));
   Naplo.esett(b.dataset.e);tar.set('szint',{...tar.get('szint',{}),[prog]:uj});
   const v=dupla(prog)&&regi===0&&uj===-1?'Köszönöm! Legközelebb csak egy kör lesz.':dupla(prog)&&regi===-1&&uj===0?'Köszönöm! Legközelebb újra két kör lesz.':uj>regi?'Köszönöm! Legközelebb egy kicsivel több ismétlés lesz.':uj<regi?'Köszönöm! Legközelebb kevesebb ismétlés lesz.':
-    b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Nyugodtan tarts közben szünetet.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
+    b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Ha elfáradsz, közben nyugodtan pihenj meg.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
   $('esett').hidden=true;$('esettvalasz').textContent=v;mond(v);
 });
 $('kesz').onclick=()=>{csend();ujvirag?viragLap():home()};
