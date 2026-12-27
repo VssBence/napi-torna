@@ -8,9 +8,9 @@ const kor1=g=>2*osszeg(g.ido)+g.tart+(g.mp?1:g.ket?2:.5);
 const olvas=s=>2+s.length*.085;
 // szint: -2..1, tornánként a „Hogy esett?” válaszokból; a megtartásos gyakorlatok nem változnak, a szédítők pedig nem emelkednek
 const szint=i=>Math.max(-2,Math.min(1,tar.get('szint',{})[i]||0));
-const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.legzes].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
+const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.legzes,GY.flegzes].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
 // az álló gyakorlatok előtt több idő kell, hogy ne siessen a szék mögé
-const helyre=g=>g.allva?8:0;
+const helyre=g=>g.allva||g.var?8:0;
 const gyIdo=(g,sz)=>olvas(g.nev+g.le)+4+helyre(g)+ism(g,sz)*kor1(g)*(g.fordulj?2:1)+(g.fordulj?10:0)+3;
 const perc=p=>Math.max(1,Math.round(osszeg(p.gy.map(k=>gyIdo(GY[k],szint(PR.indexOf(p)))))/60));
 const csere=p=>{const q={...p,kar:[p.kar[1],p.kar[0]]};if(p.lab)q.lab=[p.lab[1],p.lab[0]];if(p.fej)q.fej=[p.fej[1],p.fej[0]];if('fordul'in p){q.fordul=-p.fordul;q.dol=-p.dol}return q};
@@ -56,7 +56,7 @@ let valtas=-1e9;const valt=()=>{valtas=performance.now()};
 document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
 function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
 // a torna jellemző mozdulata kis képen
-const kep=p=>{const g=GY[p.kep];return`<svg viewBox="${g.allva?'66 12 298 345':'68 80 256 295'}" aria-hidden="true">${g.f(poz(g,osszeg(g.ido),0))}</svg>`};
+const kep=p=>{const g=GY[p.kep];return`<svg viewBox="${p.fold?'6 62 296 339':g.allva?'66 12 298 345':'68 80 256 295'}" aria-hidden="true">${g.f(poz(g,osszeg(g.ido),0))}</svg>`};
 function home(){
   const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Szép napot!':'Szép estét!';
   lada('lada');
@@ -77,7 +77,7 @@ $('bizgomb').onclick=()=>mutat('biz');
 
 /* ---------- Torna ---------- */
 // álló helyzet előtt vagy után nem indul magától, hogy ne kelljen sietnie
-const megvar=()=>!!(g.allva||ix&&GY[P.gy[ix-1]].allva);
+const megvar=()=>!!(g.allva||g.var||ix&&GY[P.gy[ix-1]].allva);
 let prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
 function kezd(i){prog=i;P=PR[i];megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){

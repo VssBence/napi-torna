@@ -28,9 +28,9 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #home{gap:14px}
 #koszon{margin:4px 0 2px}
 #lada,#lada2{width:auto;aspect-ratio:390/282;clip-path:inset(0 0 .7px 0);margin:0 calc(-1*var(--jobb)) 0 calc(-1*var(--bal));background:var(--vaszon) 50% 6px;font-family:var(--cim)}
-.masik{display:grid;gap:14px}
-.masik button{min-height:128px;padding:8px 12px 8px 8px;gap:14px;justify-content:flex-start}
-.masik b{display:block;font:700 27px/1.15 var(--cim);color:var(--kek);margin-bottom:4px}
+.masik{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.masik button{flex-direction:column;justify-content:flex-start;gap:6px;padding:8px 6px 10px;text-align:center;font-size:18px;line-height:1.25}
+.masik b{display:block;font:700 23px/1.12 var(--cim);color:var(--kek);margin-bottom:4px}
 .kep{flex:none;width:96px;height:110px;overflow:hidden;border-radius:4px;background:#f1eadc}
 .kep svg{height:100%;overflow:hidden}
 #maidoboz{display:flex;align-items:center;gap:16px}
@@ -39,8 +39,8 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #maicim{font-size:35px;margin:2px 0 5px}
 #masikgomb{width:100%}
 #valaszt{gap:18px}
-#valasztvissza{width:100%;min-height:72px;font-size:24px;margin-top:auto}
-.masik button{width:100%;text-align:left}
+#valasztvissza{width:100%;min-height:72px;font-size:24px;margin-top:auto;position:sticky;bottom:max(12px,env(safe-area-inset-bottom))}
+.masik button{width:100%}
 .masik span:last-child{font-weight:500;color:var(--tinta)}
 .also{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:8px;margin-top:auto}
 .also button,.sor button{background:var(--len);border-color:var(--len);border-bottom-color:var(--vonal);font-size:19px;min-height:60px}

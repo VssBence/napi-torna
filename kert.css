@@ -12,7 +12,7 @@
 .kert-hely{height:var(--kert-v);border-bottom:3px solid var(--vonal,#b9ab91)}
 .kert-hely svg{width:var(--kert-v);height:var(--kert-v);margin:0 auto}
 .kert-nap span{display:block;width:30px;margin:0 auto;font-size:18px;line-height:20px;font-variant-numeric:lining-nums tabular-nums;color:var(--tinta,#14213f)}
-.kert-nap{padding-top:6px}
+.kert-nap{padding-top:clamp(2px,calc((100vh - 715px)/6 + 2px),6px)}
 .kert-ma .kert-hely{border-color:var(--kek,#1d3678)}
 .kert-ma span{background:var(--kek,#1d3678);color:#fff;font-weight:700}
 .kert-lapoz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
