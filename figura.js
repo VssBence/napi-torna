@@ -125,7 +125,7 @@ function oldalrol(p){
     return cs(k,a,kez+q.a)+cs(o,szog(o,k),q.f)+(fog?cs(z,0,q.m):'')};
   const nyak=`M${n(f[0]-12)} ${n(f[1]+6)}L${n(v[0]-9)} ${n(v[1]-4)}L${n(v[0]+9)} ${n(v[1]-2)}C${n(v[0]+7)} ${n(v[1]-10)} ${n(f[0]+4)} ${n(f[1]+26)} ${n(f[0]+8)} ${n(f[1]+18)}Z`;
   return szoba+(p.szek[2]?cs([p.szek[0],0],0,szekOldal,p.szek[1]):'')+arny(...l[1][1])+arny(...l[0][1])+
-    kar(1)+lab(1)+ut(nyak,BORA)+lab(0)+cs(h,-p.dol,torzsOldal)+cs(f,-p.dol*.4,fejOldal)+kar(0);
+    kar(1)+lab(1)+ut(nyak,BORA)+lab(0)+cs(h,-p.dol,torzsOldal)+cs(f,-p.dol*.4,fejOldal)+kar(0)+(p.csatt?csattan(p.csatt,ka[0].t[0]+6,ka[0].t[1]-8):'');
 }
 
 /* --- Szemből --- */
@@ -137,7 +137,10 @@ const labNyers=[-1,1].map(j=>
   labUlve=labNyers.map((t,i)=>cs([180,0],0,t,i?1:-1)).join(''),
   // lépés ülve: [oldalra, fel]; a cipő mereven mozdul, a térd kisebb utat tesz meg
   labMinta=labNyers.map(t=>minta(t.replace(/(-?[\d.]+) (-?[\d.]+)H(-?[\d.]+)/g,'$1 $2L$3 $2'))),
-  labLep=l=>l.map(([ki,fel],i)=>cs([180,0],0,hajlit(labMinta[i],(a,b)=>{const q=Math.pow(kozt((b-256)/72,0,1),.7);return[a+ki*q,b-fel*q]}),i?1:-1)).join('');
+  // harmadik szám, ha van: térdemelés, ilyenkor az egész lábszár felemelkedik
+  labLep=l=>l.map(([ki,fel,terd=0],i)=>cs([180,0],0,hajlit(labMinta[i],(a,b)=>{const q=Math.pow(kozt((b-256)/72,0,1),.7);return[a+ki*q,b-fel*q-terd]}),i?1:-1)).join('');
+// tapsnál sugarak a két tenyér körül
+const csattan=(e,x,y)=>e>.75?`<g opacity="${n(kozt((e-.75)*5,0,1))}">`+von([-150,-122,-58,-30,0,180].map(q=>`M${n(x+27*Math.cos(q*R))} ${n(y+27*Math.sin(q*R))}L${n(x+39*Math.cos(q*R))} ${n(y+39*Math.sin(q*R))}`).join(''),'#ffd97a',4)+'</g>':'';
 const labAllva=[-1,1].map(j=>
     ut('M-5 138H5L6 154H-6Z',BOR)+ut('M-7 149C-5 146 5 146 7 149C10 154 12 158 11.500 162C10 165 -10 165 -11.500 162C-12 158 -10 154 -7 149Z',K.c)+ut('M-11.700 160C-5 162 5 162 11.700 160C12.500 163.500 11 165.500 7 165.500H-7C-11 165.500 -12.500 163.500 -11.700 160Z',FEHER)+von('M-3.500 152H3.500M-4 155.500H4',FEHER,1.2)+
     ut('M-16 -6C-10 -14 12 -14 15 0C17 26 13 52 12.500 78C13.500 98 11.500 120 11 141C5 143.500 -5 143.500 -11 141C-11.500 120 -13.500 98 -13 78C-14 52 -17 26 -16 -6Z',K.n)+
@@ -171,7 +174,8 @@ function szembol(p){
   const kar=(i,j)=>{const o=v(j),[a,b]=p.kar[i],k=[o[0]+j*51*Math.sin(a*R),o[1]+51*Math.cos(a*R)],z=[k[0]+j*48*Math.sin(b*R),k[1]+48*Math.cos(b*R)],q=KAR[2],fog=all&&i===1,
       s=b<-90?1:n(kozt((b-35)/25,-1,1)); // a hüvelykujj leengedett karnál befelé, emeltnél felfelé néz
     const al=cs(k,b,(fog?q.cs:q.ny+`<g transform="scale(${s} 1)">${q.h}</g>`)+q.a,j),fe=cs(o,a,q.f,j);return(b<-90?fe+al:al+fe)+(fog?cs(z,0,markolSzembol):'')};
-  const lab=all?ut(`M${x-31} ${hy-8}H${x+31}L${x+28} ${hy+14}Q${x} ${hy+24} ${x-28} ${hy+14}Z`,K.na)+[0,1].map(i=>{const j=i?1:-1;return cs([x+j*17,hy],p.lab[i],labAllva[i],j)}).join(''):p.lab?labLep(p.lab):labUlve;
+  const lab=all?ut(`M${x-31} ${hy-8}H${x+31}L${x+28} ${hy+14}Q${x} ${hy+24} ${x-28} ${hy+14}Z`,K.na)+[0,1].map(i=>{const j=i?1:-1;return cs([x+j*17,hy],p.lab[i],labAllva[i],j)}).join(''):p.lab?labLep(p.lab):labUlve,
+    elol=!all&&p.lab&&p.lab[0].length>2; // emelt térdnél a láb a pulóver előtt van
   // fej: az arc pontjai gömbön fordulnak, a haj külső széle alig mozdul
   const s=p.fordul,g=(a,r=21)=>r*Math.sin(Math.asin(kozt(a/r,-1,1))+s*40*R),
     hj=(a,b)=>{const m=kozt((b+29)/9,0,1),k=a-2.500*s;return[Math.abs(a)<21?k+(g(a)+(a*s>0?4*s:0)-k)*m:k,b]},ar=(a,b)=>[a*(1-.06*Math.abs(s))+s*(2+(b+8)*.12),b], kj=(a,b)=>[a-2.500*s,b],
@@ -184,13 +188,13 @@ function szembol(p){
     von(`M${n(g(-8.500))} 9Q${n(g(-9.500))} 11 ${n(g(-8.500))} 13M${n(g(8.500))} 9Q${n(g(9.500))} 11 ${n(g(8.500))} 13`,BORA,.9)+
     ut(hajlit(fejs.f,hj),HAJ)+[['d',hj,HAJA,1.3,-1],['l',kj,HAJF,1.8,-1],['c',hj,HAJA,1.3,1],['m',kj,HAJF,1.8,1]].map(([k,fn,c,v,j])=>von(hajlit(fejs[k],fn),c,v,Math.max(0,1-Math.max(0,s*j)*2).toFixed(2))).join('');
   const ny=[x+dx,sy+dy];
-  return szoba+(all?szekMellett+[0,1].map(i=>{const j=i?1:-1;return arny(x+j*17-8+j*152*Math.sin(p.lab[i]*R),hy+152*Math.cos(p.lab[i]*R)+8)}).join(''):szekUlo+ell(x,353,52,4,PADLOA))+lab+
+  return szoba+(all?szekMellett+[0,1].map(i=>{const j=i?1:-1;return arny(x+j*17-8+j*152*Math.sin(p.lab[i]*R),hy+152*Math.cos(p.lab[i]*R)+8)}).join(''):szekUlo+ell(x,353,52,4,PADLOA))+(elol?'':lab)+
     cs(f,-p.dol*.6,ut(hajlit(fejs.h,hj),HAJA))+
     ut(`M${n(f[0]-8)} ${n(f[1]+12)}L${n(ny[0]-10)} ${n(ny[1]-8)}L${n(ny[0]+10)} ${n(ny[1]-8)}L${n(f[0]+8)} ${n(f[1]+12)}Z`,BORA)+
     t('t',PIROS)+t('a',PIROSA)+t('i',FEHER)+t('b',BOR)+t('g',FEHER)+von(hajlit(torzs.g,w),FEHERA,.9)+von(hajlit(torzs.e,w),PIROSA,2)+von(hajlit(torzs.z,w),PIROSA,1.5)+t('s',PIROSA)+
-    gomb(2,-58)+gomb(2,-40)+gomb(2,-22)+gomb(2,-4)+
+    gomb(2,-58)+gomb(2,-40)+gomb(2,-22)+gomb(2,-4)+(elol?lab:'')+
     cs(f,-p.dol*.6,fej)+kar(0,-1)+kar(1,1)+
-    (p.csatt>.75?`<g opacity="${n(kozt((p.csatt-.75)*5,0,1))}">`+von([-150,-122,-58,-30,0,180].map(q=>`M${n(x+27*Math.cos(q*R))} ${n(sy+18+27*Math.sin(q*R))}L${n(x+39*Math.cos(q*R))} ${n(sy+18+39*Math.sin(q*R))}`).join(''),'#ffd97a',4)+'</g>':'');
+    csattan(p.csatt,x,sy+18);
 }
 
 /* --- Fekve, oldalról (fej balra, a váll a párna mellett az ágyon marad) --- */

@@ -8,7 +8,7 @@ const kor1=g=>g.hurok?osszeg(g.ido)+g.tart:2*osszeg(g.ido)+g.tart+(g.mp?1:g.ket?
 const olvas=s=>2+s.length*.085;
 // szint: -2..1, tornánként a „Hogy esett?” válaszokból; a megtartásos gyakorlatok nem változnak, a szédítők pedig nem emelkednek
 const szint=i=>Math.max(-2,Math.min(1,tar.get('szint',{})[i]||0));
-const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.ringat,GY.legzes,GY.flegzes].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
+const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.ringat,GY.legzes,GY.flegzes,GY.kkcsere].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
 // az álló gyakorlatok előtt több idő kell, hogy ne siessen a szék mögé
 const helyre=g=>g.allva||g.var?8:0;
 const gyIdo=(g,sz)=>olvas(g.nev+g.le)+4+helyre(g)+ism(g,sz)*kor1(g)*(g.fordulj?2:1)+(g.fordulj?10:0)+3;
@@ -26,7 +26,7 @@ function poz(g,t,n){ // t: idő az ismétlésen belül
   while(i<g.ido.length-1&&u>g.ido[i])u-=g.ido[i++];
   return lerp(P[i],P[i+1],sima(Math.min(1,u/g.ido[i])));
 }
-const rajzol=(g,t,n)=>{$('figura').innerHTML=g.f(poz(g,t,n));$('oldalt').hidden=!g.mas;if(g.mas)$('oldalkep').innerHTML=oldalrol(poz({...g,poz:g.mas},t,n));$('figura').style.transform=g.fordulj&&felido?'scaleX(-1)':''};
+const rajzol=(g,t,n)=>{$('figura').innerHTML=g.f(poz(g,t,n));$('oldalt').hidden=!g.mas;if(g.mas){const sz=g.f===oldalrol;$('oldalnev').textContent=sz?'Szemből':'Oldalról';$('oldalkep').setAttribute('viewBox',g.masvb||(sz?'80 72 200 200':'58 50 202 202'));$('oldalkep').innerHTML=(sz?szembol:oldalrol)(poz({...g,poz:g.mas},t,n))}$('figura').style.transform=g.fordulj&&felido?'scaleX(-1)':g.mas&&g.f===oldalrol?'translateX(20px)':'' /* a betétkép ne érjen a fejéhez */};
 
 /* ---------- Tárolás ---------- */
 const tar={get(k,d){try{const v=JSON.parse(localStorage.getItem(k))??d;return Array.isArray(d)&&!Array.isArray(v)?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
@@ -72,13 +72,13 @@ function kitolt(){
 addEventListener('resize',kitolt);if(document.fonts)document.fonts.ready.then(kitolt);
 $('kertlap').addEventListener('click',kitolt);
 // a torna jellemző mozdulata kis képen
-const kep=p=>{const g=GY[p.kep];return`<svg viewBox="${p.fold?'6 62 296 339':g.allva?'66 12 298 345':'68 80 256 295'}" aria-hidden="true">${g.f(poz(g,osszeg(g.ido),0))}</svg>`};
+const kep=p=>{const g=GY[p.kep];return`<svg viewBox="${p.fold?'6 62 296 339':g.allva?'66 12 298 345':'68 80 256 295'}" aria-hidden="true">${g.f(poz(g,g.csucs??osszeg(g.ido),0))}</svg>`};
 function home(){
   const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Szép napot!':'Szép estét!';
   lada('lada');
-  const k=tar.get('napok',[]),ma=k.includes(nap(new Date())),napi=k.length?NAPI[new Date().getDay()]:0,
+  const k=tar.get('napok',[]),ma=k.includes(nap(new Date())),napi=k.length?napiTorna(new Date()):0,
     m=ma?(napi===2?0:2):napi; // ha ma már tornázott, csak könnyűt ajánl ráadásnak
-  const hol=NAPI[(new Date().getDay()+1)%7],l=ma?hol:m;
+  const h=new Date();h.setDate(h.getDate()+1);const hol=napiTorna(h),l=ma?hol:m;
   $('maicimke').textContent=ma?'Mára kész! Holnap:':'A mai tornád:';
   $('maicim').textContent=PR[l].nev;$('mai').textContent=`${perc(PR[l])} perc, ${PR[l].mi}`;$('maikep').innerHTML=kep(PR[l]);
   $('indit').innerHTML=ma?`Még egyet!<small>${PR[m].nev}, ${perc(PR[m])} perc</small>`:'Kezdjük!';$('indit').onclick=()=>kezd(m);
