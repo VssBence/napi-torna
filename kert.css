@@ -1,5 +1,5 @@
 /* Virágoskert */
-.kert-oldal{--kert-v:clamp(34px,calc((100vh - 535px)/6),50px);flex:1;display:flex;flex-direction:column;gap:10px}
+.kert-oldal{--kert-v:clamp(34px,calc((100vh - 535px)/6),62px);flex:1;display:flex;flex-direction:column;gap:10px}
 .kert-lap{display:flex;flex-direction:column;gap:8px}
 .kert-mondat{min-height:2.76em}
 .kert-fej{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;border-top:3px solid var(--kek,#1d3678);padding-top:7px}

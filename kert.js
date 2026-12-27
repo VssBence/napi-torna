@@ -92,11 +92,11 @@ const Kert=(()=>{
     const hossz=new Date(ev,ho+1,0,12).getDate(),eltol=(new Date(ev,ho,1,12).getDay()+6)%7,mai=mostani?most.getDate():0;
     const mondat=n?`${nagy(ban(ho))} ${mostani?'eddig ':''}${n>1?n:'egy'} napon tornáztál, ${n>1?'ennyi':'egy'} ${faj} nyílt a kertedben.`:mostani?`${nagy(ban(ho))} ${faj} nyílik a kertedben.`:`${nagy(ban(ho))} pihent a kert.`;
     let racs='';
-    for(let i=1;i<=hossz;i++)racs+=`<div class="kert-nap${i===mai?' kert-ma':''}"${i===1?` style="grid-column:${eltol+1}"`:''}><div class="kert-hely">${nyilt.has(i)?'<svg viewBox="0 0 40 40"><use href="#kert-virag"/></svg>':''}</div><span>${i}</span></div>`;
+    for(let i=1;i<=hossz;i++)racs+=`<div class="kert-nap${i===mai?' kert-ma':''}"${i===1?` style="grid-column:${eltol+1}"`:''}><div class="kert-hely">${nyilt.has(i)?'<svg viewBox="0 0 40 54"><use href="#kert-virag"/></svg>':''}</div><span>${i}</span></div>`;
     const cimke=`${ev}. ${HO[ho]}. `+(n?`Tornás napok: ${[...nyilt].map(i=>i+'.').join(', ')} `:'')+(mai?`Ma ${HO[ho]} ${mai}. van.`:'');
     doboz.querySelector('.kert-lap').innerHTML=`<p class="kert-mondat">${mondat}</p>
 <div class="kert-fej"><h2>${ev}. ${HO[ho]}</h2><span>Virága: <b>${faj}</b></span></div>
-<svg class="kert-minta" aria-hidden="true"><symbol id="kert-virag" viewBox="0 0 40 40">${RAJZ[ho]()}</symbol></svg>
+<svg class="kert-minta" aria-hidden="true"><symbol id="kert-virag" viewBox="0 0 40 54">${RAJZ[ho]()}<path d="M10 42H30L27.500 54H12.500Z" fill="#ad5a34"/><path d="M10 42H15L16 54H12.500Z" fill="#8c4323"/><path d="M8 37.500H32V43H8Z" fill="#c0693f"/><path d="M8 37.500H32V43H30L27.500 54H12.500L10 43H8Z" fill="none" stroke="#6f341b" stroke-width=".7"/></symbol></svg>
 <div class="kert-agyas" role="img" aria-label="${cimke}"><div class="kert-hetfej">${'H K Sze Cs P Szo V'.split(' ').map(x=>`<span>${x}</span>`).join('')}</div><div class="kert-racs">${racs}</div></div>`;
     const[e,k]=doboz.querySelectorAll('.kert-lapoz button');
     e.disabled=kulcs<=elso;k.disabled=kulcs>=ez;

@@ -55,15 +55,18 @@ async function ebren(be){kellZar=be;if(kerem)return;try{
 let valtas=-1e9;const valt=()=>{valtas=performance.now()};
 document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
 function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
+// a torna jellemző mozdulata kis képen
+const kep=p=>{const g=GY[p.kep];return`<svg viewBox="${g.allva?'66 12 298 345':'68 80 256 295'}" aria-hidden="true">${g.f(poz(g,osszeg(g.ido),0))}</svg>`};
 function home(){
   const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Szép napot!':'Szép estét!';
-  const n=lada('lada'),k=tar.get('napok',[]),ma=k.includes(nap(new Date())),napi=k.length?NAPI[new Date().getDay()]:0,
+  lada('lada');
+  const k=tar.get('napok',[]),ma=k.includes(nap(new Date())),napi=k.length?NAPI[new Date().getDay()]:0,
     m=ma?(napi===2?0:2):napi; // ha ma már tornázott, csak könnyűt ajánl ráadásnak
-  $('maicim').textContent=ma?'Mára megvolt a torna!':'A mai tornád';
-  $('mai').textContent=ma?'Holnap új torna vár.':`${PR[m].nev}, ${perc(PR[m])} perc`;
+  const hol=NAPI[(new Date().getDay()+1)%7],l=ma?hol:m;
+  $('maicimke').textContent=ma?'Mára kész! Holnap:':'A mai tornád:';
+  $('maicim').textContent=PR[l].nev;$('mai').textContent=`${perc(PR[l])} perc, ${PR[l].mi}`;$('maikep').innerHTML=kep(PR[l]);
   $('indit').innerHTML=ma?`Még egyet!<small>${PR[m].nev}, ${perc(PR[m])} perc</small>`:'Kezdjük!';$('indit').onclick=()=>kezd(m);
-  $('het').textContent=n?`A héten ${n>1?n:'egy'} napon tornáztál.`:'Minden tornás nap kinyílik egy virág az ablakban.';
-  $('masik').innerHTML=PR.map((p,i)=>`<button data-i="${i}"><span>${p.nev}<small>${p.mi}</small></span><span>${perc(p)} perc</span></button>`).join('');
+  $('masik').innerHTML=PR.map((p,i)=>`<button data-i="${i}"><span class="kep">${kep(p)}</span><span><b>${p.nev}</b>${perc(p)} perc, ${p.mi}</span></button>`).join('');
   hangGomb();mutat('home');
 }
 $('masik').onclick=e=>{const b=e.target.closest('button');if(b)kezd(+b.dataset.i)};

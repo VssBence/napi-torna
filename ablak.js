@@ -29,16 +29,17 @@ function lada(id){
     s+=`<path d="M${x} 31H${x+w}" stroke="#8a6a2f" stroke-width="2.6"/>`});
   s+='<path d="M0 0H390V13H0ZM0 13H13V282H0ZM377 13H390V282H377ZM115 13H125V240H115ZM265 13H275V240H265ZM8 212H382V282H8Z" fill="#fff"/><path d="M13 240V13H115V240M125 240V13H265V240M275 240V13H377V240" fill="none" stroke="#8d7f66" stroke-width="1.2"/><path d="M0 .8H390M5 214V6H385V214" fill="none" stroke="#8d7f66" stroke-width="1.2"/>';
   // hátsó levelek
-  h.forEach((v,i)=>{const x=X(i),e=i*37%11-5;s+=level(x-17,190+e,21,-30+e*2,Z[0],'#4d8054')+level(x+15,186-e,19,28+e*3,Z[0],'#4d8054')});
+  h.forEach((v,i)=>{const x=X(i),e=i*37%11-5;s+=level(x-11,192+e,19,-30+e*2,Z[0],'#4d8054')+level(x+10,188-e,18,28+e*3,Z[0],'#4d8054')});
   // szárak, virágok, bimbók
   h.forEach((v,i)=>{const x=X(i),y=M[i],d=i%2?4:-4;
     if(v)s+=`<g class="virag${i===ma?' mai':''}"><path d="M${x+d} 205Q${x-d} 150 ${x} ${y+12}" fill="none" stroke="#5b9560" stroke-width="3.6" stroke-linecap="round"/>${viragzat(id,x,y,25)}</g>`;
     else{const t=i===ma?118:140+i%3*5,k=i===ma?1.35:1;s+=`<path d="M${x+d} 205Q${x-d} 170 ${x} ${t}" fill="none" stroke="#5b9560" stroke-width="3" stroke-linecap="round"/>`+bimbok(x,t,k)}});
   // elülső levelek
-  h.forEach((v,i)=>{const x=X(i),e=i%2?1:-1,f=i*29%9-4;s+=level(x+e*9,196+f,18+f/2,e*22,Z[1],'#86b184')+level(x-e*13,212,20-f/3,-e*(48+f*3),Z[2],'#9cc298');if(i%3!==1)s+=level(x+e*14,217+f/2,16,e*(70+f*4),Z[1],'#86b184')});
-  // láda és párkány
-  s+='<path d="M8 214H382V268H8Z" fill="#e8dfcf"/><path d="M8 214H382V220H8Z" fill="#fbf8f2"/><path d="M8 214H382M8 220.5H382M8 214V268M382 214V268" stroke="#8d7f66" stroke-width="1.2" fill="none"/><path d="M0 268H390V282H0Z" fill="#fbf8f2"/><path d="M0 268H390M0 280.6H390" stroke="#8d7f66" stroke-width="1.2"/>';
-  h.forEach((v,i)=>{const x=X(i);if(i===ma)s+=`<rect x="${x-23}" y="226" width="46" height="36" rx="2" fill="#1d3678"/>`;
-    s+=`<text x="${x}" y="252" text-anchor="middle" font-size="22" font-weight="700" fill="${i===ma?'#fff':'#14213f'}">${N[i]}</text>`});
+  h.forEach((v,i)=>{const x=X(i),e=i%2?1:-1,f=i*29%9-4;s+=level(x+e*6,198+f,17+f/2,e*22,Z[1],'#86b184')+level(x-e*8,213,17-f/3,-e*(46+f*3),Z[2],'#9cc298');if(i%3!==1)s+=level(x+e*9,216+f/2,14,e*(70+f*4),Z[1],'#86b184')});
+  // párkány és agyagcserepek; a mai nap cserepe kék mázas
+  s+='<path d="M0 268H390V282H0Z" fill="#fbf8f2"/><path d="M0 268H390M0 280.6H390" stroke="#8d7f66" stroke-width="1.2"/>';
+  h.forEach((v,i)=>{const x=X(i),m=i===ma,[f,a,p,k]=m?['#1d3678','#12235a','#2c4a9a','#0c1c48']:['#ad5a34','#8c4323','#c0693f','#6f341b'];
+    s+=`<path d="M${x-20} 222H${x+20}L${x+16} 269H${x-16}Z" fill="${f}"/><path d="M${x-20} 222H${x-11}L${x-9} 269H${x-16}Z" fill="${a}"/><path d="M${x-20} 222H${x+20}L${x+19.5} 227H${x-19.5}Z" fill="${a}"/><path d="M${x-23} 212H${x+23}V223H${x-23}Z" fill="${p}"/><path d="M${x-23} 212H${x-13}V223H${x-23}Z" fill="${f}"/><path d="M${x-23} 212H${x+23}V223H${x+20}L${x+16} 269H${x-16}L${x-20} 223H${x-23}Z" fill="none" stroke="${k}" stroke-width="1"/>`;
+    s+=`<text x="${x}" y="252" text-anchor="middle" font-size="${N[i].length>2?19:22}" font-weight="700" fill="#fff">${N[i]}</text>`});
   $(id).innerHTML=s;$(id).setAttribute('aria-label',`Ezen a héten ${n} napon tornáztál`);return n;
 }
