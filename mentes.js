@@ -11,12 +11,12 @@ const Mentes=(()=>{
   function rovid(naplobol){
     const k=[...new Set(Object.values(tar.get('viragok',{})))],v=tar.get('viragok',{}),n=Viragok.tiszta(tar.get('napok',[]));let e=0,i=0;
     return JSON.stringify({n:n.map(s=>{const x=napSzam(s),d=x-e;e=x;return d}),k,v:n.map(s=>k.indexOf(v[s])),t:tar.get('teny',{}),s:tar.get('szint',{}),
-      l:tar.get('naplo',[]).slice(-naplobol).map(x=>{const d=x.id-i;i=x.id;return[d.toString(36),x.p,x.n,x.m,x.mp,(x.v?4:0)+Math.max(0,E.indexOf(x.e||''))].join()}).join(';')});
+      l:tar.get('naplo',[]).slice(-naplobol).map(x=>{const d=x.id-i;i=x.id;return[d.toString(36),x.p,x.n,x.m,x.mp,(x.v?4:0)+Math.max(0,E.indexOf(x.e||'')),...(x.k?.length?[x.k.join('.')]:[])].join()}).join(';')});
   }
   function hosszu(s){
     const r=JSON.parse(s);let e=0,i=0;const napok=r.n.map(d=>napNev(e+=d)),viragok={};napok.forEach((d,j)=>{if(r.k[r.v[j]])viragok[d]=r.k[r.v[j]]});
-    return JSON.stringify({app:'napi-torna',napok,viragok,teny:r.t,szint:r.s,naplo:r.l?r.l.split(';').map(x=>{const[a,p,n,m,mp,j]=x.split(',');i+=parseInt(a,36);const d=new Date(i);
-      return{id:i,d:nap(d),o:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p:+p,n:+n,m:+m,mp:+mp,...(j&4&&{v:1}),...(E[j&3]&&{e:E[j&3]})}}):[]});
+    return JSON.stringify({app:'napi-torna',napok,viragok,teny:r.t,szint:r.s,naplo:r.l?r.l.split(';').map(x=>{const[a,p,n,m,mp,j,k]=x.split(',');i+=parseInt(a,36);const d=new Date(i);
+      return{id:i,d:nap(d),o:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p:+p,n:+n,m:+m,mp:+mp,...(j&4&&{v:1}),...(E[j&3]&&{e:E[j&3]}),...(k&&{k:k.split('.')})}}):[]});
   }
   async function csomag(){
     for(let db=1500;;db=db>>1){ // ha túl nagy lenne, a legrégebbi naplóbejegyzések maradnak ki, a napok és a virágok soha

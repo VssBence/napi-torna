@@ -1,5 +1,5 @@
 // Frissítéskor ezt a számot kell növelni, különben a telefon a régit használja.
-const V = 'napi-torna-16';
+const V = 'napi-torna-17';
 const F = ['./', 'style.css', 'figura.js', 'gyakorlatok.js', 'ablak.js', 'app.js', 'naplo.js', 'mentes.js', 'hang.js', 'kert.js', 'viragtudas.js', 'kert.css', 'fonts/vollkorn.woff2', 'fonts/atkinson.woff2', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'reload' })))).then(() => klipek()).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('napi-torna-') && n !== V).map(n => caches.delete(n)))).then(() => self.clients.claim())));

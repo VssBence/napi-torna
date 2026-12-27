@@ -131,7 +131,7 @@ $('kihagy').onclick=()=>{if(fazis==='jo'){tovabb();return}kihagySzunet=all;szune
 const megse=()=>{$('kihagyjam').close();valt();szunet(kihagySzunet)};
 $('megcsinalom').onclick=megse;$('kihagyjam').oncancel=e=>{e.preventDefault();megse()};
 // ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
-$('kihagyom').onclick=()=>{$('kihagyjam').close();all=kihagySzunet;ebren(true);if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvolt.add(ix);tovabb()};
+$('kihagyom').onclick=()=>{$('kihagyjam').close();all=kihagySzunet;ebren(true);if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvolt.add(ix);else if(!megvolt.has(ix))Naplo.kihagy(P.gy[ix]);tovabb()};
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
 // vezényszavak: az elején „Fel… Le.”, a végén „Még kettő!”, „Utolsó!”
 let szolt='';

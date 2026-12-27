@@ -5,6 +5,7 @@ const Naplo=(()=>{
   const indul=(p,n)=>{const d=new Date();most={id:+d,d:nap(d),o:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p,n,m:0,mp:0};ment()};
   const halad=(m,mp,vege)=>{if(!most)return;most.m=m;most.mp=Math.round(mp);if(vege)most.v=1;ment()};
   const esett=e=>{if(most){most.e=e;ment()}};
+  const kihagy=k=>{if(most&&!most.k?.includes(k)){(most.k??=[]).push(k);ment()}}; // a kihagyott gyakorlatok kulcsai
   const HO=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'],HET=['V','H','K','Sze','Cs','P','Szo'];
   const datum=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
   const ir=d=>`${HO[d.getMonth()]} ${d.getDate()}.`;
@@ -28,7 +29,7 @@ const Naplo=(()=>{
     const t=tar.get('teny',{});for(const[f,n]of Object.entries(obj(m.teny)))if(Viragok.mind.includes(f)&&Number.isInteger(n)&&n>=0)t[f]=Math.max(t[f]||0,n);tar.set('teny',t);
     const sz={};for(const[p,n]of Object.entries(obj(m.szint)))if(PR[p]&&Number.isInteger(n)&&n>=-2&&n<=1)sz[p]=n;tar.set('szint',{...sz,...tar.get('szint',{})});
     const l=new Map();for(const e of[...(Array.isArray(m.naplo)?m.naplo:[]),...tar.get('naplo',[])])
-      if(e&&Number.isFinite(e.id)&&PR[e.p]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&/^\d{1,2}:\d\d$/.test(e.o))l.set(e.id,{id:e.id,d:e.d,o:e.o,p:+e.p,n:szam(e.n)||1,m:szam(e.m),mp:szam(e.mp),...(e.v&&{v:1}),...(Object.hasOwn(E,e.e||'')&&{e:e.e})});
+      if(e&&Number.isFinite(e.id)&&PR[e.p]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&/^\d{1,2}:\d\d$/.test(e.o))l.set(e.id,{id:e.id,d:e.d,o:e.o,p:+e.p,n:szam(e.n)||1,m:szam(e.m),mp:szam(e.mp),...(e.v&&{v:1}),...(Object.hasOwn(E,e.e||'')&&{e:e.e}),...(Array.isArray(e.k)&&{k:e.k.filter(k=>typeof k==='string'&&Object.hasOwn(GY,k))})});
     tar.set('naplo',[...l.values()].sort((a,b)=>a.id-b.id).slice(-1500));
     return`Visszatöltve. Összesen ${napok.length} tornás nap van meg.`;
   }
@@ -51,14 +52,17 @@ const Naplo=(()=>{
     const torna=PR.map((p,i)=>{const t=l.filter(e=>e.p===i);if(!t.length)return'';
       const sz=Math.round(100*t.reduce((a,e)=>a+e.m/e.n,0)/t.length),v=Object.keys(E).map(k=>[k,t.filter(e=>e.e===k).length]).filter(x=>x[1]).map(([k,n])=>`${n}× ${E[k]}`).join(', ');
       return`<li><b>${p.nev}</b>: ${t.length} alkalom, átlagosan ${sz}% kész${v?`. ${v}`:''}</li>`}).join('');
-    const lista=l.slice().reverse().map(e=>`<li><b>${ir(datum(e.d))} ${e.o}</b> ${PR[e.p].nev}<br>${e.m}/${e.n} gyakorlat, ${e.mp<60?'1 percnél rövidebb':Math.round(e.mp/60)+' perc'}${e.v?'':', abbahagyta'}${e.e?', '+E[e.e]:''}</li>`);
+    const kih=e=>Array.isArray(e.k)?e.k.filter(k=>Object.hasOwn(GY,k)):[];
+    const lista=l.slice().reverse().map(e=>`<li><b>${ir(datum(e.d))} ${e.o}</b> ${PR[e.p].nev}<br>${e.m}/${e.n} gyakorlat, ${e.mp<60?'1 percnél rövidebb':Math.round(e.mp/60)+' perc'}${e.v?'':', abbahagyta'}${e.e?', '+E[e.e]:''}${kih(e).length?`<br>Kihagyta: ${kih(e).map(k=>GY[k].nev).join(', ')}`:''}</li>`);
+    const db2={};for(const e of l)for(const k of kih(e))db2[k]=(db2[k]||0)+1;
+    const kihagyott=Object.entries(db2).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<li><b>${GY[k].nev}</b>: ${n} alkalommal</li>`);
     hova.innerHTML=`<h1>Napló</h1>${elso?`<p>Az utolsó ${ablak} napból <b>${db} napon</b> tornázott. Utoljára: <b>${ota?ota===1?'tegnap':ota+' napja':'ma'}</b>. Leghosszabb kihagyás: <b>${szunet} nap</b>. Összesen <b>${napok.length} nap</b>, ${ir(datum(elso))} óta.</p>`:'<p>Még nincs befejezett torna.</p>'}
 ${honapok.length?`<h2>Hónapok</h2>${tobb(honapok,6,'Korábbi hónapok',ul)}`:''}<h2>Hetek</h2><div>${tobb(hetek,12,'Korábbi hetek')}</div><p class="njel"><i class="jo"></i> megvolt <i class="fel"></i> elkezdte, de a felénél kevesebb</p>
-${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${lista.length?`<h2>Alkalmak</h2>${tobb(lista,20,'Korábbi alkalmak',ul)}`:''}
+${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${kihagyott.length?`<h2>Amit kihagyott</h2>${tobb(kihagyott,5,'A többi',ul)}`:''}${lista.length?`<h2>Alkalmak</h2>${tobb(lista,20,'Korábbi alkalmak',ul)}`:''}
 <h2>Biztonsági mentés</h2><p>Ha új telefon lesz, vagy törlődik az app, ebből a képből minden visszatölthető.</p><p id="mentuzenet" role="status">${uzenet}</p><img id="mentkep" alt="A mentés képe" hidden><button id="mentes">Mentés képbe</button><button id="visszatolt">Visszatöltés képből</button><input id="mentfajl" type="file" accept="image/*" hidden>`;
     const u=t=>{$('mentuzenet').textContent=t};
     $('mentes').onclick=async()=>u(await mentes());$('visszatolt').onclick=()=>$('mentfajl').click();
     $('mentfajl').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=await Mentes.olvas(f);e.target.value='';if(!m)return u('Ebben a képben nincs mentés. Az eredeti képet válaszd, ne képernyőfotót.');const t=visszatolt(m);rajzol(hova,t);$('mentuzenet').scrollIntoView({block:'center'})};
   }
-  return{indul,halad,esett,rajzol,visszatolt};
+  return{indul,halad,esett,kihagy,rajzol,visszatolt};
 })();
