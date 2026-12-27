@@ -169,8 +169,8 @@ document.addEventListener('click',e=>{
 });
 $('kesz').onclick=()=>{csend();home()};
 let voltSzunet;
-let nyomva=0;$('koszon').addEventListener('pointerdown',()=>{clearTimeout(nyomva);nyomva=setTimeout(()=>{Naplo.rajzol($('naplolap'));mutat('naplo')},3000)});
-for(const e of['pointerup','pointercancel','pointerleave'])$('koszon').addEventListener(e,()=>clearTimeout(nyomva));
+// a napló rejtett ajtaja: öt gyors koppintás a köszönésre
+let kopp=[];$('koszon').addEventListener('pointerdown',()=>{const m=performance.now();kopp=[...kopp.filter(x=>m-x<3000),m];if(kopp.length>=5){kopp=[];Naplo.rajzol($('naplolap'));mutat('naplo')}});
 $('naplovissza').onclick=home;
 $('kilep').onclick=()=>{voltSzunet=all;szunet(true);$('kerdes').showModal()};
 $('folytat').onclick=()=>{$('kerdes').close();szunet(voltSzunet)};

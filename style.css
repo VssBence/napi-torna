@@ -56,7 +56,7 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #kertvissza{width:100%;min-height:72px;font-size:24px}
 
 /* Napló */
-#koszon{-webkit-touch-callout:none;touch-action:none}
+#koszon{-webkit-touch-callout:none;touch-action:manipulation}
 #naplo{gap:16px;font-size:18px}
 #naplolap{display:grid;gap:12px}
 #naplo h2{font-size:25px;margin-top:8px}

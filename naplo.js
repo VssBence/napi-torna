@@ -1,4 +1,4 @@
-/* ---------- Napló: mikor, mit, mennyit. Csak ezen a telefonon marad; a köszönés 3 mp-es nyomva tartása nyitja ---------- */
+/* ---------- Napló: mikor, mit, mennyit. Csak ezen a telefonon marad; öt gyors koppintás nyitja a köszönésen ---------- */
 const Naplo=(()=>{
   let most=null;
   const ment=()=>{if(!most)return;const l=tar.get('naplo',[]);const i=l.findIndex(e=>e.id===most.id);i<0?l.push(most):l[i]=most;tar.set('naplo',l.slice(-1500))};
