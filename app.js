@@ -100,22 +100,20 @@ $('ertem').onclick=()=>{tar.set('elfogadta2',true);home()};
 $('bizgomb').onclick=()=>mutat('biz');
 
 /* ---------- Torna ---------- */
-// álló helyzet előtt vagy után nem indul magától, hogy ne kelljen sietnie
-// a második kör előtt is megvárja, így közben pihenhet
+// egyik gyakorlat sem indul magától: mindig megvárja a Kezdhetjük gombot, így nem kell sietnie
 const ujkor=()=>P.kor2===ix;
-const megvar=()=>!!(ujkor()||g.allva||g.var||ix&&GY[P.gy[ix-1]].allva);
-const hivo=()=>ujkor()?'Jön a második kör! Ülj le, pihenj, és igyál. Utána nyomd meg a Kezdhetjük, vagy ha mára elég, a Kilépés gombot.':g.allva||g.var?'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.';
+const hivo=()=>ujkor()?'Jön a második kör! Ülj le, pihenj, és igyál. Utána nyomd meg a Kezdhetjük, vagy ha mára elég, a Kilépés gombot.':!g.allva&&!g.var&&ix&&GY[P.gy[ix-1]].allva?'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.':'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.';
 let varo=0,aktiv=0,prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
 function kezd(i){prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();all=false;aktiv=0;Naplo.indul(i,P.gy.length);ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
   valt();Naplo.halad(megvolt.size,aktiv);ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
   $('elozo').style.visibility=i?'visible':'hidden';
-  if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);if(megvar())mond(hivo(),false)}if(all)szunet(false);felirat();
+  if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);mond(hivo(),false)}if(all)szunet(false);felirat();
 }
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
-  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?megvar()?hivo():'Nézd meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':g.lepes?g.lepes[0]:'Csináljuk együtt!'):'Nagyon jó!';
+  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?hivo():fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':g.lepes?g.lepes[0]:'Csináljuk együtt!'):'Nagyon jó!';
   $('allapot').classList.toggle('lepes',!all&&fazis==='go'&&!!g.lepes);
   if(fazis!=='go')$('szam').innerHTML='';
 }
@@ -133,22 +131,21 @@ $('megcsinalom').onclick=megse;$('kihagyjam').oncancel=e=>{e.preventDefault();me
 // ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
 $('kihagyom').onclick=()=>{$('kihagyjam').close();all=kihagySzunet;ebren(true);if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvolt.add(ix);else if(!megvolt.has(ix))Naplo.kihagy(P.gy[ix]);tovabb()};
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
-// vezényszavak: az elején „Fel… Le.”, a végén „Még kettő!”, „Utolsó!”
+// vezényszavak: az első és az utolsó két ismétlésnél „Fel… Le.”, közben számol; a vége előtt „Még kettő!”, „Utolsó!”
 let szolt='';
 function vezeny(n,u,o,db){
   if(varo>0)return;
   const vissza=u>=o+g.tart&&u<2*o+g.tart,j=n+(vissza?'b':'a');if(szolt===j||(!vissza&&u>o))return;
-  const szo=g.szo&&(n<2||db<6);
-  if(szo){szolt=j;mond(g.szo[+vissza])}
-  else if(!vissza&&db>5&&n>=db-2){szolt=j;mond(n===db-1?'Utolsó!':'Még kettő!')}
+  // a két utolsó előtt visszafelé menet szól előre, hogy a „Fel.” megint a mozdulattal essen egybe
+  const vege=db>5&&n>=db-2;
+  if(g.szo&&(n<2||db<6||vege)){szolt=j;mond(g.szo[+vissza],!vege);if(vissza&&db>5&&n===db-2)mond('Utolsó!',false)}
+  else if(g.szo?vissza&&db>5&&n===db-3:!vissza&&vege){szolt=j;mond(g.szo||n<db-1?'Még kettő!':'Utolsó!',!g.szo)}
 }
 function kor2(most){
   const dt=Math.min(.1,(most-utolso)/1000);utolso=most;fut=requestAnimationFrame(kor2);
-  if(all)return;t+=dt;aktiv+=dt;if(varo>0){varo-=dt;if(fazis==='go')t=0}const D=kor1(g);
+  if(all)return;t+=dt;if(fazis!=='elo'||t<60)aktiv+=dt;if(varo>0){varo-=dt;if(fazis==='go')t=0}const D=kor1(g);
   if(fazis==='elo'){
     rajzol(g,g.mp?Math.min(t%6,osszeg(g.ido)+.01):t%D,g.mp?0:Math.floor(t/D));
-    const kell=olvas(g.nev+g.le)+3+helyre(g),beszel=hang&&(Hang.beszel()||'speechSynthesis'in window&&speechSynthesis.speaking);
-    if(!megvar()&&t>kell&&(!beszel||t>kell*1.7)){indit()}
   }else if(fazis==='go'){
     const n=Math.floor(t/D),u=t-n*D,o=osszeg(g.ido);
     const db=ism(g,ismszint(prog));
