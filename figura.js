@@ -170,7 +170,7 @@ function szembol(p){
   const t=(k,c)=>ut(hajlit(torzs[k],w),c),gomb=(a,b)=>kor(...w(a,b),1.7,FEHER);
   const kar=(i,j)=>{const o=v(j),[a,b]=p.kar[i],k=[o[0]+j*51*Math.sin(a*R),o[1]+51*Math.cos(a*R)],z=[k[0]+j*48*Math.sin(b*R),k[1]+48*Math.cos(b*R)],q=KAR[2],fog=all&&i===1,
       s=b<-90?1:n(kozt((b-35)/25,-1,1)); // a hüvelykujj leengedett karnál befelé, emeltnél felfelé néz
-    return cs(k,b,(fog?q.cs:q.ny+`<g transform="scale(${s} 1)">${q.h}</g>`)+q.a,j)+cs(o,a,q.f,j)+(fog?cs(z,0,markolSzembol):'')};
+    const al=cs(k,b,(fog?q.cs:q.ny+`<g transform="scale(${s} 1)">${q.h}</g>`)+q.a,j),fe=cs(o,a,q.f,j);return(b<-90?fe+al:al+fe)+(fog?cs(z,0,markolSzembol):'')};
   const lab=all?ut(`M${x-31} ${hy-8}H${x+31}L${x+28} ${hy+14}Q${x} ${hy+24} ${x-28} ${hy+14}Z`,K.na)+[0,1].map(i=>{const j=i?1:-1;return cs([x+j*17,hy],p.lab[i],labAllva[i],j)}).join(''):p.lab?labLep(p.lab):labUlve;
   // fej: az arc pontjai gömbön fordulnak, a haj külső széle alig mozdul
   const s=p.fordul,g=(a,r=21)=>r*Math.sin(Math.asin(kozt(a/r,-1,1))+s*40*R),

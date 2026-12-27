@@ -78,17 +78,18 @@ $('bizgomb').onclick=()=>mutat('biz');
 /* ---------- Torna ---------- */
 // álló helyzet előtt vagy után nem indul magától, hogy ne kelljen sietnie
 const megvar=()=>!!(g.allva||g.var||ix&&GY[P.gy[ix-1]].allva);
+const hivo=()=>g.allva||g.var?'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.';
 let prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
 function kezd(i){prog=i;P=PR[i];megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
   valt();  ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
   $('elozo').style.visibility=i?'visible':'hidden';
-  mond(g.nev+'. '+g.le);if(megvar())mond('Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.',false);if(all)szunet(false);felirat();
+  mond(g.nev+'. '+g.le);if(megvar())mond(hivo(),false);if(all)szunet(false);felirat();
 }
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
-  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?megvar()?'Nem kell sietni. Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Nézd meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':'Csináljuk együtt!'):'Nagyon jó!';
+  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?megvar()?hivo():'Nézd meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':'Csináljuk együtt!'):'Nagyon jó!';
   if(fazis!=='go')$('szam').innerHTML='';
 }
 function szunet(b){all=b;if(b)csend();ebren(!b);felirat()}
@@ -126,12 +127,13 @@ function kor2(most){
 }
 function leall(){cancelAnimationFrame(fut);fut=0;csend();ebren(false)}
 function vege(){
-  leall();let uj='';const jo=megvolt.size>=P.gy.length/2;
+  leall();let uj='';const jo=megvolt.size>=P.gy.length/2,
+    zaro=P.fold?'Fordulj az oldaladra, és lassan ülj fel. Ülj egy kicsit az ágy szélén, mielőtt felállsz.':'Igyál pár korty vizet, és pihenj egy kicsit.';
   if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k.slice(-4000));uj=typeof Kert==='undefined'?'':Kert.merfoldko(k)}}
   lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
-  $('vegeszoveg').textContent=jo?'Kinyílt a mai virágod. '+(uj?uj+' ':'')+'Igyál pár korty vizet, és pihenj egy kicsit.':'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.';
+  $('vegeszoveg').textContent=jo?'Kinyílt a mai virágod. '+(uj?uj+' ':'')+zaro:(P.fold?zaro+' ':'')+'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.';
   if($('esett')){$('esett').hidden=!jo;$('esettvalasz').textContent=''}
-  mutat('vege');if(jo)mond('Mára megvolt a torna! Igyál pár korty vizet, és pihenj egy kicsit.');
+  mutat('vege');if(jo||P.fold)mond((jo?'Mára megvolt a torna! ':'')+zaro);
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('#esett button');if(!b)return;
