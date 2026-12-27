@@ -54,7 +54,18 @@ async function ebren(be){kellZar=be;if(kerem)return;try{
 // képernyőváltás után egy pillanatig nem fogad koppintást, hogy a dupla koppintás ne nyomjon meg mást
 let valtas=-1e9;const valt=()=>{valtas=performance.now()};
 document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
-function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
+function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);kitolt();scrollTo(0,0)}
+// a betű és a kép akkora, amekkora a képernyőre még görgetés nélkül kifér (--n: 1 = alapméret)
+const HATAR={biz:[.86,1.15],home:[.78,1.3],vege:[.84,1.25],kert:[.8,1.35]};
+function kitolt(){
+  const s=document.querySelector('section.on'),h=s&&HATAR[s.id];if(!h)return;
+  let [a,b]=h;const jo=n=>{s.style.setProperty('--n',n);return s.scrollHeight<=innerHeight&&s.offsetHeight<=innerHeight&&s.scrollWidth<=s.clientWidth};
+  if(jo(b))return;
+  for(let i=0;i<6;i++){const k=(a+b)/2;jo(k)?a=k:b=k}
+  s.style.setProperty('--n',a);
+}
+addEventListener('resize',kitolt);if(document.fonts)document.fonts.ready.then(kitolt);
+$('kertlap').addEventListener('click',kitolt);
 // a torna jellemző mozdulata kis képen
 const kep=p=>{const g=GY[p.kep];return`<svg viewBox="${p.fold?'6 62 296 339':g.allva?'66 12 298 345':'68 80 256 295'}" aria-hidden="true">${g.f(poz(g,osszeg(g.ido),0))}</svg>`};
 function home(){
@@ -149,7 +160,7 @@ $('kilep').onclick=()=>{voltSzunet=all;szunet(true);$('kerdes').showModal()};
 $('folytat').onclick=()=>{$('kerdes').close();szunet(voltSzunet)};
 $('megis').onclick=()=>{$('kerdes').close();leall();home()};
 $('kerdes').oncancel=()=>szunet(voltSzunet);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)szunet(true)}else if(!fut&&$('home').classList.contains('on'))home();else if($('kert').classList.contains('on'))Kert.rajzol($('kertlap'))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)szunet(true)}else if(!fut&&$('home').classList.contains('on'))home();else if($('kert').classList.contains('on')){Kert.rajzol($('kertlap'));kitolt()}});
 
 /* ---------- Indulás, offline ---------- */
 if('serviceWorker'in navigator&&location.protocol!=='file:'){

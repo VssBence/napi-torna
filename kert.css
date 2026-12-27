@@ -1,7 +1,7 @@
 /* Virágoskert */
-.kert-oldal{--kert-v:clamp(34px,calc((100vh - 535px)/6),62px);flex:1;display:flex;flex-direction:column;gap:10px}
+.kert-oldal{--kert-v:min(calc(42px*var(--n,1)),13.5vw);flex:1;display:flex;flex-direction:column;gap:10px}
 .kert-lap{display:flex;flex-direction:column;gap:8px}
-.kert-mondat{min-height:2.76em}
+.kert-mondat{min-height:2.76em;font-size:clamp(19px,calc(21px*var(--n,1)),25px)}
 .kert-fej{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;border-top:3px solid var(--kek,#1d3678);padding-top:7px}
 .kert-fej h2{font-size:25px}
 .kert-fej span{font-size:19px}
@@ -12,7 +12,7 @@
 .kert-hely{height:var(--kert-v);border-bottom:3px solid var(--vonal,#b9ab91)}
 .kert-hely svg{width:var(--kert-v);height:var(--kert-v);margin:0 auto}
 .kert-nap span{display:block;width:30px;margin:0 auto;font-size:18px;line-height:20px;font-variant-numeric:lining-nums tabular-nums;color:var(--tinta,#14213f)}
-.kert-nap{padding-top:clamp(2px,calc((100vh - 715px)/6 + 2px),6px)}
+.kert-nap{padding-top:clamp(2px,calc(4px*var(--n,1)),6px)}
 .kert-ma .kert-hely{border-color:var(--kek,#1d3678)}
 .kert-ma span{background:var(--kek,#1d3678);color:#fff;font-weight:700}
 .kert-lapoz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
