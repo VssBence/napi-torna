@@ -91,7 +91,7 @@ const SOROK=[
   le:['Emeld magasra a két karodat, ameddig kényelmes, majd engedd le.',
    'Emeld magasra a két karodat, engedd le, aztán tárd ki őket oldalra.',
    'Emeld fel a két karodat, tárd ki őket oldalra, aztán hajolj egy kicsit oldalra.',
-   'Karok fel, karok oldalra, hajolj oldalra, és a végén tapsolj egyet.',
+   'Emeld fel a két karodat, tárd ki őket oldalra, hajolj egy kicsit oldalra, és a végén tapsolj egyet.',
    'Emeld fel a két karodat, tárd ki őket oldalra, hajolj egy kicsit oldalra, és tapsolj egyet.'],
   m:[
   ['Karok fel',[[SA({kar:[[158,168],[158,168]]}),1.5]],1.4],
@@ -101,7 +101,7 @@ const SOROK=[
  {nev:'Lépés és taps',f:szembol,alap:SA(),
   le:['Lépj ki oldalra az egyik lábaddal, majd lépj vissza.',
    'Lépj ki oldalra az egyik lábaddal, lépj vissza, aztán emeld fel a másik oldali karodat.',
-   'Lépj ki az egyik lábaddal, emeld fel a másik oldali karodat, aztán húzd fel a két válladat.',
+   'Lépj ki az egyik lábaddal, emeld fel a másik oldali karodat, aztán húzd fel mindkét válladat.',
    'Lépj ki, emeld fel a másik oldali karodat, húzd fel a válladat, és a végén tapsolj egyet.',
    'Kilépsz az egyik lábaddal, felemeled a másik oldali karodat, felhúzod a válladat, és tapsolsz egyet.'],
   m:[
