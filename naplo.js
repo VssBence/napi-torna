@@ -13,20 +13,25 @@ const Naplo=(()=>{
     // a véletlen, fél percnél rövidebb indításokat nem mutatja
     const l=tar.get('naplo',[]).filter(e=>e&&PR[e.p]&&(e.m||e.mp>=30)),kesz=new Set(tar.get('napok',[])),resz=new Set(l.map(e=>e.d));
     const ma=new Date();ma.setHours(12,0,0,0);const vissza=n=>{const d=new Date(ma);d.setDate(d.getDate()-n);return d};
-    const napok=[...kesz].sort(),elso=napok[0],utolso=napok[napok.length-1];
+    const napok=[...kesz].filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)).sort(),elso=napok[0],utolso=napok[napok.length-1];
     const osszes=elso?Math.round((ma-datum(elso))/864e5)+1:0,ablak=Math.min(28,osszes),db=[...Array(ablak)].filter((_,i)=>kesz.has(nap(vissza(i)))).length;
     let szunet=0;for(let i=1;i<napok.length;i++)szunet=Math.max(szunet,Math.round((datum(napok[i])-datum(napok[i-1]))/864e5)-1);
     const ota=utolso?Math.round((ma-datum(utolso))/864e5):0;
-    const hetek=[...Array(8)].map((_,h)=>{const e=vissza((ma.getDay()+6)%7+7*h);let n=0;
+    // az első tornáig visszamenőleg minden hét, legalább nyolc, legfeljebb két év
+    const hetdb=Math.min(104,Math.max(8,elso?hetSzam(ma)-hetSzam(datum(elso))+1:0));
+    const hetek=[...Array(hetdb)].map((_,h)=>{const e=vissza((ma.getDay()+6)%7+7*h);let n=0;
       const k=[...Array(7)].map((_,i)=>{const d=new Date(e);d.setDate(d.getDate()+i);const s=nap(d),j=kesz.has(s);if(j)n++;return`<i class="${d>ma?'jovo':j?'jo':resz.has(s)?'fel':''}">${HET[d.getDay()]}</i>`}).join('');
-      return`<div class="nhet"><span>${ir(e)}</span>${k}<b>${n} nap</b></div>`}).join('');
+      return`<div class="nhet"><span>${ir(e)}</span>${k}<b>${n} nap</b></div>`});
+    const honap={};for(const d of napok){const h=d.slice(0,7);honap[h]=(honap[h]||0)+1}
+    const honapok=[];if(elso)for(let d=new Date(datum(elso).getFullYear(),datum(elso).getMonth(),1,12);d<=ma;d.setMonth(d.getMonth()+1)){const h=nap(d).slice(0,7),u=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),e=h===elso.slice(0,7)?datum(elso).getDate():1,v=h===nap(ma).slice(0,7)?ma.getDate():u;honapok.unshift(`<li><b>${d.getFullYear()}. ${HO[d.getMonth()]}</b> ${v-e+1} napból ${honap[h]||0} napon</li>`)}
+    const tobb=(t,n,cim,k=x=>x)=>k(t.slice(0,n).join(''))+(t.length>n?`<details><summary>${cim}</summary>${k(t.slice(n).join(''))}</details>`:''),ul=x=>`<ul>${x}</ul>`;
     const torna=PR.map((p,i)=>{const t=l.filter(e=>e.p===i);if(!t.length)return'';
       const sz=Math.round(100*t.reduce((a,e)=>a+e.m/e.n,0)/t.length),v=Object.keys(E).map(k=>[k,t.filter(e=>e.e===k).length]).filter(x=>x[1]).map(([k,n])=>`${n}× ${E[k]}`).join(', ');
       return`<li><b>${p.nev}</b>: ${t.length} alkalom, átlagosan ${sz}% kész${v?`. ${v}`:''}</li>`}).join('');
-    const lista=l.slice(-30).reverse().map(e=>`<li><b>${ir(datum(e.d))} ${e.o}</b> ${PR[e.p].nev}<br>${e.m}/${e.n} gyakorlat, ${e.mp<60?'1 percnél rövidebb':Math.round(e.mp/60)+' perc'}${e.v?'':', abbahagyta'}${e.e?', '+E[e.e]:''}</li>`).join('');
+    const lista=l.slice().reverse().map(e=>`<li><b>${ir(datum(e.d))} ${e.o}</b> ${PR[e.p].nev}<br>${e.m}/${e.n} gyakorlat, ${e.mp<60?'1 percnél rövidebb':Math.round(e.mp/60)+' perc'}${e.v?'':', abbahagyta'}${e.e?', '+E[e.e]:''}</li>`);
     hova.innerHTML=`<h1>Napló</h1>${elso?`<p>Az utolsó ${ablak} napból <b>${db} napon</b> tornázott. Utoljára: <b>${ota?ota===1?'tegnap':ota+' napja':'ma'}</b>. Leghosszabb kihagyás: <b>${szunet} nap</b>. Összesen <b>${napok.length} nap</b>, ${ir(datum(elso))} óta.</p>`:'<p>Még nincs befejezett torna.</p>'}
-<h2>Hetek</h2><div>${hetek}</div><p class="njel"><i class="jo"></i> megvolt <i class="fel"></i> elkezdte, de a felénél kevesebb</p>
-${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${lista?`<h2>Utolsó alkalmak</h2><ul>${lista}</ul>`:''}`;
+${honapok.length?`<h2>Hónapok</h2>${tobb(honapok,6,'Korábbi hónapok',ul)}`:''}<h2>Hetek</h2><div>${tobb(hetek,12,'Korábbi hetek')}</div><p class="njel"><i class="jo"></i> megvolt <i class="fel"></i> elkezdte, de a felénél kevesebb</p>
+${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${lista.length?`<h2>Alkalmak</h2>${tobb(lista,20,'Korábbi alkalmak',ul)}`:''}`;
   }
   return{indul,halad,esett,rajzol};
 })();
