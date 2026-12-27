@@ -114,6 +114,25 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #esettvalasz:empty{border:0;padding:0;margin:0}
 #kesz{margin-top:auto;min-height:calc(80px*var(--n,1))}
 
+/* A mai virág */
+#virag{gap:calc(8px*var(--n,1));font-size:calc(21px*var(--n,1));padding-top:env(safe-area-inset-top)}
+#viragcimke{text-align:center;margin-top:10px}
+#viragkep{display:block;width:100%;height:calc(300px*var(--n,1))}
+#viragnev{text-align:center;font-size:min(calc(42px*var(--n,1)),11vw)}
+#viragjeles{text-align:center;color:var(--pirosbetu);font-weight:700}
+#viragjeles:empty{display:none}
+#viragteny{display:grid;gap:calc(8px*var(--n,1));border-top:1.5px solid var(--vonal);padding-top:12px}
+#viragteny[hidden]{display:none}
+#viragteny h2{font-size:calc(25px*var(--n,1))}
+#viragkesz{margin-top:auto;min-height:calc(80px*var(--n,1))}
+#virag.on #viragkep{animation:elo .7s ease-out both}
+#virag.on #viragkep .virag{transform-origin:0 0;animation:kinyilik 2s .35s cubic-bezier(.2,.8,.3,1) both}
+#virag.on :is(#viragnev,#viragjeles){animation:elo .8s 1.7s ease-out both}
+#virag.on #viragteny{animation:elo .8s 2.3s ease-out both}
+@keyframes elo{from{opacity:0;transform:translateY(10px)}}
+@keyframes kinyilik{from{opacity:0;transform:scale(.15)}}
+@media (prefers-reduced-motion:reduce){#virag.on,#virag.on *{animation:none!important}}
+
 dialog{border:0;border-radius:4px;padding:46px 24px 24px;width:min(88vw,420px);color:var(--tinta);background:var(--szegely) 50% 0/40px 22px repeat-x var(--fal)}
 dialog::backdrop{background:#14213fbf}
 dialog button{width:100%;margin-top:16px}

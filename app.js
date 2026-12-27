@@ -69,7 +69,7 @@ let valtas=-1e9;const valt=()=>{valtas=performance.now()};
 document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
 function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);kitolt();scrollTo(0,0)}
 // a betű és a kép akkora, amekkora a képernyőre még görgetés nélkül kifér (--n: 1 = alapméret)
-const HATAR={biz:[.86,1.15],home:[.78,1.3],vege:[.84,1.25],kert:[.8,1.35]};
+const HATAR={biz:[.86,1.15],home:[.78,1.3],vege:[.84,1.25],virag:[.8,1.3],kert:[.8,1.35]};
 function kitolt(){
   const s=document.querySelector('section.on'),h=s&&HATAR[s.id];if(!h)return;
   let [a,b]=h;const jo=n=>{s.style.setProperty('--n',n);return s.scrollHeight<=innerHeight&&s.offsetHeight<=innerHeight&&s.scrollWidth<=s.clientWidth};
@@ -169,12 +169,13 @@ function leall(){cancelAnimationFrame(fut);fut=0;csend();ebren(false)}
 // a virághoz az első kör fele kell, így egy kör után is abba lehet hagyni
 const fele=()=>megvolt.size>=PR[prog].gy.length/2;
 function vege(korabban){
-  leall();Naplo.halad(megvolt.size,aktiv,!korabban);let uj='';const jo=fele(),
+  leall();Naplo.halad(megvolt.size,aktiv,!korabban);let uj='';ujvirag=null;const jo=fele(),
     zaro=P.fold?'Fordulj az oldaladra, és lassan ülj fel. Ülj egy kicsit az ágy szélén, mielőtt felállsz.':'Igyál egy kis vizet, és pihenj egy kicsit.';
-  if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k.slice(-4000));uj=typeof Kert==='undefined'?'':Kert.merfoldko(k)}}
+  if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k);uj=Kert.merfoldko(k);ujvirag={jeles:uj}}}
   lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
-  $('vegeszoveg').textContent=jo?'Kinyílt a mai virágod. '+(uj?uj+' ':'')+zaro:(P.fold?zaro+' ':'')+'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.';
+  $('vegeszoveg').textContent=jo?zaro:(P.fold?zaro+' ':'')+'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.';
   if($('esett')){$('esett').hidden=!jo;$('esettvalasz').textContent=''}
+  $('kesz').textContent=ujvirag?'Tovább':'Kész';
   mutat('vege');if(jo||P.fold)mond((jo?'Mára megvolt a torna! ':'')+zaro);
 }
 document.addEventListener('click',e=>{
@@ -185,7 +186,17 @@ document.addEventListener('click',e=>{
     b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Nyugodtan tarts közben szünetet.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
   $('esett').hidden=true;$('esettvalasz').textContent=v;mond(v);
 });
-$('kesz').onclick=()=>{csend();home()};
+$('kesz').onclick=()=>{csend();ujvirag?viragLap():home()};
+// a nap első tornája után: a mai virág nagyban, a nevével és két érdekességgel; virágonként mindig a következő kettő jön
+let ujvirag=null;
+function viragLap(){
+  const d=new Date(),f=Viragok.faj(d.getFullYear(),d.getMonth(),d.getDate(),Viragok.tiszta(tar.get('napok',[]))),l=TUDAS[f]||[],hol=tar.get('teny',{}),i=hol[f]||0;
+  $('viragkep').innerHTML=Viragok.nagy(f);$('viragnev').textContent=Viragok.nev(f).replace(/^./,c=>c.toUpperCase());$('viragjeles').textContent=ujvirag.jeles;
+  $('viragteny').hidden=!l.length;$('viragteny').querySelectorAll('p').forEach((p,j)=>p.textContent=l.length?l[(i+j)%l.length]:'');
+  if(l.length)tar.set('teny',{...hol,[f]:(i+2)%l.length});
+  ujvirag=null;mutat('virag');
+}
+$('viragkesz').onclick=home;
 let voltSzunet;
 // a napló rejtett ajtaja: öt gyors koppintás a köszönésre
 let kopp=[];$('koszon').addEventListener('pointerdown',()=>{const m=performance.now();kopp=[...kopp.filter(x=>m-x<3000),m];if(kopp.length>=5){kopp=[];Naplo.rajzol($('naplolap'));mutat('naplo')}});
