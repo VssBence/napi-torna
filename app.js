@@ -26,7 +26,7 @@ function poz(g,t,n){ // t: idő az ismétlésen belül
   while(i<g.ido.length-1&&u>g.ido[i])u-=g.ido[i++];
   return lerp(P[i],P[i+1],sima(Math.min(1,u/g.ido[i])));
 }
-const rajzol=(g,t,n)=>{$('figura').innerHTML=g.f(poz(g,t,n));$('figura').style.transform=g.fordulj&&felido?'scaleX(-1)':''};
+const rajzol=(g,t,n)=>{$('figura').innerHTML=g.f(poz(g,t,n));$('oldalt').hidden=!g.mas;if(g.mas)$('oldalkep').innerHTML=oldalrol(poz({...g,poz:g.mas},t,n));$('figura').style.transform=g.fordulj&&felido?'scaleX(-1)':''};
 
 /* ---------- Tárolás ---------- */
 const tar={get(k,d){try{const v=JSON.parse(localStorage.getItem(k))??d;return Array.isArray(d)&&!Array.isArray(v)?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};

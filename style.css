@@ -62,6 +62,11 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #hanyadik{font:700 28px/1 var(--cim);color:var(--kek);font-variant-numeric:lining-nums}
 .szinpad{flex:1 1 0;min-height:170px;position:relative;margin:0 calc(-1*var(--jobb)) 4px calc(-1*var(--bal));background:#f1eadc;overflow:hidden}
 .szinpad svg{position:absolute;inset:0;height:100%;overflow:visible}
+#oldalt{position:absolute;left:12px;top:12px;width:clamp(104px,30vw,126px);border:2px solid var(--kek);border-radius:7px;background:#f1eadc;overflow:hidden}
+#oldalt[hidden]{display:none}
+.szinpad:has(#oldalt:not([hidden])) .falikep{display:none}
+#oldalt svg{position:static;aspect-ratio:1;height:auto;overflow:hidden}
+#oldalt span{display:block;background:var(--kek);color:#fff;font-size:17px;font-weight:700;line-height:1.45;text-align:center}
 #szam{position:absolute;right:20px;top:12px;font:700 84px/.9 var(--cim);color:var(--piros);font-variant-numeric:lining-nums;text-align:right}
 #szam small{display:block;font:700 21px/1.3 Atkinson,-apple-system,"Segoe UI",sans-serif;color:var(--tinta)}
 #leiras{font-size:clamp(20px,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.0275),24px);min-height:4.14em}

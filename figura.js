@@ -33,7 +33,7 @@ const K={n:'#2b4b94',na:'#1d3678',nf:'#4766ab',p:'#c62d3a',pa:'#971827',pf:'#dc5
 const kep=ut('M18 34H66V96H18Z','#e0d6c3')+ut('M16 30H64V92H16Z',FA)+ut('M19 33H61V89H19Z',FEHER)+ut('M25 39H55V83H25Z','#1d3678')+
   von('M40 77C40 68 40 62 40 56M40 74C35 73 31 69 30.500 63C36 64 39 68 40 74C41 68 44 64 49.500 63C49 69 45 73 40 74',FEHER,1.3)+
   ut('M40 58C34 56 33 50 34 45C36 46 37 47 38 49C38.500 47 39 45 40 43C41 45 41.500 47 42 49C43 47 44 46 46 45C47 50 46 56 40 58Z',FEHER);
-const szoba=ut('M-900 -900H1300V320H-900Z','#f1eadc')+kep+ut('M-900 299H1300V319H-900Z',FEHER)+ut('M-900 298H1300V299.500H-900Z','#d8cdb9')+
+const szoba=ut('M-900 -900H1300V320H-900Z','#f1eadc')+'<g class="falikep">'+kep+'</g>'+ut('M-900 299H1300V319H-900Z',FEHER)+ut('M-900 298H1300V299.500H-900Z','#d8cdb9')+
   ut('M-900 318H1300V1300H-900Z',PADLO)+ut('M-900 318H1300V321H-900Z','#c2a477')+
   von('M-900 334H1300M-900 359H1300M-900 398H1300M-900 456H1300M-900 540H1300M-40 321V334M210 321V334M84 334V359M330 334V359M-60 359V398M196 359V398M20 398V456M300 398V456','#cbb088',1);
 
@@ -189,7 +189,8 @@ function szembol(p){
     ut(`M${n(f[0]-8)} ${n(f[1]+12)}L${n(ny[0]-10)} ${n(ny[1]-8)}L${n(ny[0]+10)} ${n(ny[1]-8)}L${n(f[0]+8)} ${n(f[1]+12)}Z`,BORA)+
     t('t',PIROS)+t('a',PIROSA)+t('i',FEHER)+t('b',BOR)+t('g',FEHER)+von(hajlit(torzs.g,w),FEHERA,.9)+von(hajlit(torzs.e,w),PIROSA,2)+von(hajlit(torzs.z,w),PIROSA,1.5)+t('s',PIROSA)+
     gomb(2,-58)+gomb(2,-40)+gomb(2,-22)+gomb(2,-4)+
-    cs(f,-p.dol*.6,fej)+kar(0,-1)+kar(1,1);
+    cs(f,-p.dol*.6,fej)+kar(0,-1)+kar(1,1)+
+    (p.csatt>.75?`<g opacity="${n(kozt((p.csatt-.75)*5,0,1))}">`+von([-150,-122,-58,-30,0,180].map(q=>`M${n(x+27*Math.cos(q*R))} ${n(sy+18+27*Math.sin(q*R))}L${n(x+39*Math.cos(q*R))} ${n(sy+18+39*Math.sin(q*R))}`).join(''),'#ffd97a',4)+'</g>':'');
 }
 
 /* --- Fekve, oldalról (fej balra, a váll a párna mellett az ágyon marad) --- */
