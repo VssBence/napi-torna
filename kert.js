@@ -43,7 +43,7 @@ const Kert=(()=>{
   const MF={1:'Ma nyílt ki a kerted első virága.',5:'Ez már az ötödik tornás napod, öt virág nyílt a kertedben.',25:'Ez már a huszonötödik tornás napod, gyönyörű a kerted.'};
   function merfoldko(napok){
     const n=tiszta(napok).length;
-    if(!n||n%10)return MF[n]||'';
+    if(MF[n]||!n||n%10&&n%50!==25)return MF[n]||'';
     // névelő: ötven, ötszáz…, ezer… előtt „az”
     return`Ez ${/^5/.test(n)||(n>=1000&&n<2000)?'az':'a'} ${n}. tornás napod: ${n%50?'különleges':'ritka, ünnepi'} virág nyílt!`;
   }

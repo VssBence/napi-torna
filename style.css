@@ -121,10 +121,10 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #viragnev{text-align:center;font-size:min(calc(42px*var(--n,1)),11vw)}
 #viragjeles{text-align:center;color:var(--pirosbetu);font-weight:700}
 #viragjeles:empty{display:none}
-#viragteny{font-size:max(20px,calc(21px*var(--n,1)));line-height:1.35;display:grid;gap:calc(8px*var(--n,1));border-top:1.5px solid var(--vonal);padding-top:12px}
+#viragteny{padding-bottom:8px;font-size:max(20px,calc(21px*var(--n,1)));line-height:1.35;display:grid;gap:calc(8px*var(--n,1));border-top:1.5px solid var(--vonal);padding-top:12px}
 #viragteny[hidden]{display:none}
 #viragteny h2{font-size:calc(25px*var(--n,1))}
-#viragkesz{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 0 0 14px var(--fal);margin-top:auto;min-height:calc(80px*var(--n,1))}
+#viragkesz{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 0 0 12px var(--fal);margin-top:auto;min-height:calc(80px*var(--n,1))}
 #virag.on #viragkep{animation:elo .7s ease-out both}
 #virag.on #viragkep .virag{transform-origin:0 0;animation:kinyilik 2s .35s cubic-bezier(.2,.8,.3,1) both}
 #virag.on :is(#viragnev,#viragjeles){animation:elo .8s 1.7s ease-out both}
