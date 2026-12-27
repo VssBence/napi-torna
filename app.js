@@ -148,7 +148,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!a
 
 /* ---------- Indulás, offline ---------- */
 const appkent=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-$('telepit').hidden=appkent;
 if('serviceWorker'in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
   if(!appkent)navigator.serviceWorker.ready.then(()=>$('offline').textContent='Letöltve. Internet nélkül is működik.');

@@ -39,11 +39,6 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 .masik span:last-child{font-weight:500;color:var(--tinta);flex:none;padding-left:10px}
 .also{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:8px;margin-top:auto}
 .also button,.sor button{background:var(--len);border-color:var(--len);border-bottom-color:var(--vonal);font-size:19px;min-height:60px}
-#telepit{border-top:3px solid var(--kek);padding-top:14px;margin-top:8px}
-#telepit b{font:700 26px/1.2 var(--cim);color:var(--kek)}
-#telepit ol{margin:10px 0 0;padding-left:28px}
-#telepit li{padding:5px 0 5px 4px}
-#telepit li::marker{font-weight:700;color:var(--kek)}
 #offline{font-size:18px}
 #offline:empty{display:none}
 
