@@ -1,0 +1,32 @@
+/* ---------- Napló: mikor, mit, mennyit. Csak ezen a telefonon marad; a köszönés 3 mp-es nyomva tartása nyitja ---------- */
+const Naplo=(()=>{
+  let most=null;
+  const ment=()=>{if(!most)return;const l=tar.get('naplo',[]);const i=l.findIndex(e=>e.id===most.id);i<0?l.push(most):l[i]=most;tar.set('naplo',l.slice(-1500))};
+  const indul=(p,n)=>{const d=new Date();most={id:+d,d:nap(d),o:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p,n,m:0,mp:0};ment()};
+  const halad=(m,mp,vege)=>{if(!most)return;most.m=m;most.mp=Math.round(mp);if(vege)most.v=1;ment()};
+  const esett=e=>{if(most){most.e=e;ment()}};
+  const HO=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'],HET=['V','H','K','Sze','Cs','P','Szo'];
+  const datum=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
+  const ir=d=>`${HO[d.getMonth()]} ${d.getDate()}.`;
+  const E={konnyu:'könnyű volt',jo:'éppen jó volt',nehez:'nehéz volt'};
+  function rajzol(hova){
+    // a véletlen, fél percnél rövidebb indításokat nem mutatja
+    const l=tar.get('naplo',[]).filter(e=>e&&PR[e.p]&&(e.m||e.mp>=30)),kesz=new Set(tar.get('napok',[])),resz=new Set(l.map(e=>e.d));
+    const ma=new Date();ma.setHours(12,0,0,0);const vissza=n=>{const d=new Date(ma);d.setDate(d.getDate()-n);return d};
+    const napok=[...kesz].sort(),elso=napok[0],utolso=napok[napok.length-1];
+    const osszes=elso?Math.round((ma-datum(elso))/864e5)+1:0,ablak=Math.min(28,osszes),db=[...Array(ablak)].filter((_,i)=>kesz.has(nap(vissza(i)))).length;
+    let szunet=0;for(let i=1;i<napok.length;i++)szunet=Math.max(szunet,Math.round((datum(napok[i])-datum(napok[i-1]))/864e5)-1);
+    const ota=utolso?Math.round((ma-datum(utolso))/864e5):0;
+    const hetek=[...Array(8)].map((_,h)=>{const e=vissza((ma.getDay()+6)%7+7*h);let n=0;
+      const k=[...Array(7)].map((_,i)=>{const d=new Date(e);d.setDate(d.getDate()+i);const s=nap(d),j=kesz.has(s);if(j)n++;return`<i class="${d>ma?'jovo':j?'jo':resz.has(s)?'fel':''}">${HET[d.getDay()]}</i>`}).join('');
+      return`<div class="nhet"><span>${ir(e)}</span>${k}<b>${n} nap</b></div>`}).join('');
+    const torna=PR.map((p,i)=>{const t=l.filter(e=>e.p===i);if(!t.length)return'';
+      const sz=Math.round(100*t.reduce((a,e)=>a+e.m/e.n,0)/t.length),v=Object.keys(E).map(k=>[k,t.filter(e=>e.e===k).length]).filter(x=>x[1]).map(([k,n])=>`${n}× ${E[k]}`).join(', ');
+      return`<li><b>${p.nev}</b>: ${t.length} alkalom, átlagosan ${sz}% kész${v?`. ${v}`:''}</li>`}).join('');
+    const lista=l.slice(-30).reverse().map(e=>`<li><b>${ir(datum(e.d))} ${e.o}</b> ${PR[e.p].nev}<br>${e.m}/${e.n} gyakorlat, ${e.mp<60?'1 percnél rövidebb':Math.round(e.mp/60)+' perc'}${e.v?'':', abbahagyta'}${e.e?', '+E[e.e]:''}</li>`).join('');
+    hova.innerHTML=`<h1>Napló</h1>${elso?`<p>Az utolsó ${ablak} napból <b>${db} napon</b> tornázott. Utoljára: <b>${ota?ota===1?'tegnap':ota+' napja':'ma'}</b>. Leghosszabb kihagyás: <b>${szunet} nap</b>. Összesen <b>${napok.length} nap</b>, ${ir(datum(elso))} óta.</p>`:'<p>Még nincs befejezett torna.</p>'}
+<h2>Hetek</h2><div>${hetek}</div><p class="njel"><i class="jo"></i> megvolt <i class="fel"></i> elkezdte, de a felénél kevesebb</p>
+${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${lista?`<h2>Utolsó alkalmak</h2><ul>${lista}</ul>`:''}`;
+  }
+  return{indul,halad,esett,rajzol};
+})();

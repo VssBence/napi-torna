@@ -97,10 +97,10 @@ $('bizgomb').onclick=()=>mutat('biz');
 const ujkor=()=>P.kor2===ix;
 const megvar=()=>!!(ujkor()||g.allva||g.var||ix&&GY[P.gy[ix-1]].allva);
 const hivo=()=>ujkor()?'Jöhet a második kör! Ülj le, pihenj egy kicsit, és igyál egy kortyot. Ha mehet tovább, nyomd meg a Kezdhetjük gombot.':g.allva||g.var?'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.';
-let prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
-function kezd(i){prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
+let aktiv=0,prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
+function kezd(i){prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();all=false;aktiv=0;Naplo.indul(i,P.gy.length);ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
-  valt();  ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
+  valt();Naplo.halad(megvolt.size,aktiv);ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
   $('elozo').style.visibility=i?'visible':'hidden';
   if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);if(megvar())mond(hivo(),false)}if(all)szunet(false);felirat();
@@ -120,7 +120,7 @@ $('kovetkezo').onclick=()=>{if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
 function kor2(most){
   const dt=Math.min(.1,(most-utolso)/1000);utolso=most;fut=requestAnimationFrame(kor2);
-  if(all)return;t+=dt;const D=kor1(g);
+  if(all)return;t+=dt;aktiv+=dt;const D=kor1(g);
   if(fazis==='elo'){
     rajzol(g,g.mp?Math.min(t%6,osszeg(g.ido)+.01):t%D,g.mp?0:Math.floor(t/D));
     const kell=olvas(g.nev+g.le)+3+helyre(g),beszel=hang&&'speechSynthesis'in window&&speechSynthesis.speaking;
@@ -147,7 +147,7 @@ function kor2(most){
 }
 function leall(){cancelAnimationFrame(fut);fut=0;csend();ebren(false)}
 function vege(){
-  leall();let uj='';const jo=megvolt.size>=P.gy.length/2,
+  leall();Naplo.halad(megvolt.size,aktiv,true);let uj='';const jo=megvolt.size>=P.gy.length/2,
     zaro=P.fold?'Fordulj az oldaladra, és lassan ülj fel. Ülj egy kicsit az ágy szélén, mielőtt felállsz.':'Igyál pár korty vizet, és pihenj egy kicsit.';
   if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k.slice(-4000));uj=typeof Kert==='undefined'?'':Kert.merfoldko(k)}}
   lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
@@ -158,16 +158,19 @@ function vege(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('#esett button');if(!b)return;
   const regi=szint(prog),uj=Math.max(-2,Math.min(1,regi+({konnyu:1,nehez:-1}[b.dataset.e]||0)));
-  tar.set('szint',{...tar.get('szint',{}),[prog]:uj});
+  Naplo.esett(b.dataset.e);tar.set('szint',{...tar.get('szint',{}),[prog]:uj});
   const v=uj>regi?'Köszönöm! Legközelebb egy kicsivel több ismétlés lesz.':uj<regi?'Köszönöm! Legközelebb kevesebb ismétlés lesz.':
     b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Nyugodtan tarts közben szünetet.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
   $('esett').hidden=true;$('esettvalasz').textContent=v;mond(v);
 });
 $('kesz').onclick=()=>{csend();home()};
 let voltSzunet;
+let nyomva=0;$('koszon').addEventListener('pointerdown',()=>{clearTimeout(nyomva);nyomva=setTimeout(()=>{Naplo.rajzol($('naplolap'));mutat('naplo')},3000)});
+for(const e of['pointerup','pointercancel','pointerleave'])$('koszon').addEventListener(e,()=>clearTimeout(nyomva));
+$('naplovissza').onclick=home;
 $('kilep').onclick=()=>{voltSzunet=all;szunet(true);$('kerdes').showModal()};
 $('folytat').onclick=()=>{$('kerdes').close();szunet(voltSzunet)};
-$('megis').onclick=()=>{$('kerdes').close();leall();home()};
+$('megis').onclick=()=>{$('kerdes').close();Naplo.halad(megvolt.size,aktiv);leall();home()};
 $('kerdes').oncancel=()=>szunet(voltSzunet);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)szunet(true)}else if(!fut&&$('home').classList.contains('on'))home();else if($('kert').classList.contains('on')){Kert.rajzol($('kertlap'));kitolt()}});
 
