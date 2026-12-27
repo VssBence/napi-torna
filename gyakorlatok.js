@@ -84,36 +84,59 @@ Object.assign(GY,{
   ido:[.75,.7,.75,.7,.75,.3,.75],lepes:['Egy','Egy','Kettő','Kettő','Három, taps!','Három, taps!','Térd le'],szol:1,tart:.2,db:8,valt:1}
 });
 /* ---------- Mozdulatsor: négy mozdulat, amik egymásra épülnek; hetente másik sor jön ---------- */
-// egy mozdulat: a képernyőn villogó neve, a leírása, és az állomásai [póz, mp] párokban; mindig az alaphelyzetbe tér vissza
+// egy mozdulat: a neve, az állomásai [póz, mp] párokban, és a visszatérés ideje; a le a részek magyarázata; mindig az alaphelyzetbe tér vissza
 const SA=o=>ulS({kar:[[12,6],[12,6]],lab:[[0,0],[0,0]],...o}),SO=o=>ul({kar:[A(12,40),A(16,44)],...o});
 const SOROK=[
- {nev:'Nagy nyújtózás',f:szembol,alap:SA(),m:[
-  ['Karok fel','Emeld magasra a két karodat, ameddig kényelmes, majd engedd le.',[[SA({kar:[[158,168],[158,168]]}),1.5]],1.4],
-  ['Karok oldalra','Tárd ki a két karodat vállmagasságban, majd engedd le.',[[SA({kar:[[90,90],[90,90]]}),1.2]],1.1],
-  ['Hajolj oldalra','Hajolj egy kicsit oldalra, majd gyere vissza.',[[SA({dol:10,kar:[[2,2],[18,8]]}),1.3]],1.2],
-  ['Taps','Tapsolj egyet a mellkasod előtt.',[[SA({csatt:1,kar:[[10,-138],[10,-138]]}),.8]],.8]]},
- {nev:'Lépés és taps',f:szembol,alap:SA(),m:[
-  ['Lépj ki','Lépj ki oldalra az egyik lábaddal, majd lépj vissza.',[[SA({lab:[[0,0],[17,9]]}),.5],[SA({lab:[[0,0],[34,0]]}),.5],[SA({lab:[[0,0],[17,9]]}),.5]],.5],
-  ['Nyúlj fel','Nyújtsd magasra a másik oldali karodat, majd engedd le.',[[SA({dol:3,kar:[[162,172],[12,6]]}),1.4]],1.2],
-  ['Vállak fel','Húzd fel a két válladat, majd lazán engedd le.',[[SA({vall:17}),.9]],.9],
-  ['Taps','Tapsolj egyet a mellkasod előtt.',[[SA({csatt:1,kar:[[10,-138],[10,-138]]}),.8]],.8]]},
- {nev:'Evezős',f:oldalrol,alap:SO(),m:[
-  ['Evezz','Nyújtsd előre a két karodat, majd húzd hátra a könyöködet.',[[SO({kar:[A(76,86),A(82,90)]}),1],[SO({kar:[A(-38,88),A(-32,92)]}),1.2]],.8],
-  ['Láb előre','Nyújtsd ki előre az egyik lábadat, majd lassan tedd le.',[[SO({lab:[A(92,84),A(90,0)],fej:[72,0]}),1.6]],1.6],
-  ['Üss előre','Nyújtsd előre az egyik karodat, mintha boxolnál, majd húzd vissza.',[[SO({kar:[A(10,140),A(10,140)]}),.7],[SO({kar:[A(82,88),A(10,140)]}),.7],[SO({kar:[A(10,140),A(10,140)]}),.6]],.6],
-  ['Térd fel','Emeld meg egy kicsit az egyik térdedet, majd tedd le.',[[SO({lab:[A(106,4),A(90,0)]}),1]],1]]},
- {nev:'Nagy séta',f:oldalrol,alap:SO(),m:[
-  ['Térd fel','Emeld meg az egyik térdedet, és lendítsd a karodat, mintha sétálnál.',[[SO({lab:[A(106,4),A(90,0)],kar:[A(-26,58),A(42,112)]}),1]],1],
-  ['Láb előre','Nyújtsd ki előre az egyik lábadat, majd lassan tedd le.',[[SO({lab:[A(92,84),A(90,0)],fej:[72,0]}),1.6]],1.6],
-  ['Karok fel','Emeld magasra a két karodat, ameddig kényelmes, majd engedd le.',[[SO({kar:[A(82,92),A(87,97)]}),.8],[SO({kar:[A(158,168),A(163,172)]}),.9],[SO({kar:[A(82,92),A(87,97)]}),.8]],.7],
-  ['Evezz','Nyújtsd előre a két karodat, majd húzd hátra a könyöködet.',[[SO({kar:[A(76,86),A(82,90)]}),1],[SO({kar:[A(-38,88),A(-32,92)]}),1.2]],.8]]}
+ {nev:'Nagy nyújtózás',f:szembol,alap:SA(),
+  le:['Emeld magasra a két karodat, ameddig kényelmes, majd engedd le.',
+   'Emeld magasra a két karodat, engedd le, aztán tárd ki őket oldalra.',
+   'Emeld fel a két karodat, tárd ki őket oldalra, aztán hajolj egy kicsit oldalra.',
+   'Karok fel, karok oldalra, hajolj oldalra, és a végén tapsolj egyet.',
+   'Emeld fel a két karodat, tárd ki őket oldalra, hajolj egy kicsit oldalra, és tapsolj egyet.'],
+  m:[
+  ['Karok fel',[[SA({kar:[[158,168],[158,168]]}),1.5]],1.4],
+  ['Karok oldalra',[[SA({kar:[[90,90],[90,90]]}),1.2]],1.1],
+  ['Hajolj oldalra',[[SA({dol:10,kar:[[2,2],[18,8]]}),1.3]],1.2],
+  ['Taps',[[SA({csatt:1,kar:[[10,-138],[10,-138]]}),.8]],.8]]},
+ {nev:'Lépés és taps',f:szembol,alap:SA(),
+  le:['Lépj ki oldalra az egyik lábaddal, majd lépj vissza.',
+   'Lépj ki oldalra az egyik lábaddal, lépj vissza, aztán emeld fel a másik oldali karodat.',
+   'Lépj ki az egyik lábaddal, emeld fel a másik oldali karodat, aztán húzd fel a két válladat.',
+   'Lépj ki, emeld fel a másik oldali karodat, húzd fel a válladat, és a végén tapsolj egyet.',
+   'Kilépsz az egyik lábaddal, felemeled a másik oldali karodat, felhúzod a válladat, és tapsolsz egyet.'],
+  m:[
+  ['Lépj ki',[[SA({lab:[[0,0],[17,9]]}),.5],[SA({lab:[[0,0],[34,0]]}),.5],[SA({lab:[[0,0],[17,9]]}),.5]],.5],
+  ['Másik kar fel',[[SA({dol:3,kar:[[162,172],[12,6]]}),1.4]],1.2],
+  ['Vállak fel',[[SA({vall:17}),.9]],.9],
+  ['Taps',[[SA({csatt:1,kar:[[10,-138],[10,-138]]}),.8]],.8]]},
+ {nev:'Evezős',f:oldalrol,alap:SO(),
+  le:['Emeld előre a két karodat, majd húzd hátra a könyöködet, mintha eveznél.',
+   'Evezz egyet a két karoddal, aztán emeld előre az egyik lábadat, és tedd le.',
+   'Evezz egyet, emeld előre az egyik lábadat, aztán üss előre az egyik karoddal, mintha boxolnál.',
+   'Evezz egyet, emeld előre a lábadat, üss előre, és a végén emeld meg az egyik térdedet.',
+   'Evezel egyet, előre emeled az egyik lábadat, előre ütsz az egyik karoddal, és megemeled a térdedet.'],
+  m:[
+  ['Evezz',[[SO({kar:[A(76,86),A(82,90)]}),1],[SO({kar:[A(-38,88),A(-32,92)]}),1.2]],.8],
+  ['Láb előre',[[SO({lab:[A(92,84),A(90,0)],fej:[72,0]}),1.6]],1.6],
+  ['Üss előre',[[SO({kar:[A(10,140),A(10,140)]}),.7],[SO({kar:[A(82,88),A(10,140)]}),.7],[SO({kar:[A(10,140),A(10,140)]}),.6]],.6],
+  ['Térd fel',[[SO({lab:[A(106,4),A(90,0)]}),1]],1]]},
+ {nev:'Nagy séta',f:oldalrol,alap:SO(),
+  le:['Emeld meg az egyik térdedet, és lendítsd a karodat, mintha sétálnál.',
+   'Emeld meg az egyik térdedet, tedd le, aztán emeld előre ugyanazt a lábadat.',
+   'Emeld meg a térdedet, emeld előre a lábadat, aztán emeld magasra a két karodat.',
+   'Térd fel, láb előre, karok fel, és a végén evezz egyet a két karoddal.',
+   'Megemeled a térdedet, előre emeled a lábadat, magasra emeled a két karodat, és evezel egyet.'],
+  m:[
+  ['Térd fel',[[SO({lab:[A(106,4),A(90,0)],kar:[A(-26,58),A(42,112)]}),1]],1],
+  ['Láb előre',[[SO({lab:[A(92,84),A(90,0)],fej:[72,0]}),1.6]],1.6],
+  ['Karok fel',[[SO({kar:[A(82,92),A(87,97)]}),.8],[SO({kar:[A(158,168),A(163,172)]}),.9],[SO({kar:[A(82,92),A(87,97)]}),.8]],.7],
+  ['Evezz',[[SO({kar:[A(76,86),A(82,90)]}),1],[SO({kar:[A(-38,88),A(-32,92)]}),1.2]],.8]]}
 ];
 SOROK.forEach((s,k)=>{for(let j=1;j<=5;j++){
-  const m=s.m.slice(0,j),uj=s.m[j-1],poz=[s.alap],ido=[],lepes=[];
-  m.forEach((q,i)=>{for(const[p,mp]of q[2]){poz.push(p);ido.push(mp);lepes.push(i)}ido.push(q[3]);lepes.push(i);if(i<m.length-1)poz.push(s.alap)});
-  GY[`sor${k}${j}`]={f:s.f,hurok:1,poz,ido,lepes:lepes.map(i=>m[i][0]),tart:.3,valt:1,szol:j>1, // szol: a hang a lépések nevét mondja, nem a számolást
-    db:[8,6,6,6,8][j-1],nev:j>4?'Egyben az egész':uj[0],
-    le:j>4?'Csináld végig egymás után mind a négy mozdulatot. Nem kell sietni, mindig mondom, mi következik.':['Ez az első mozdulat. ','Jöhet a második! Előbb az első jön, aztán ez: ','Itt a harmadik! Előbb az eddigiek jönnek, aztán ez: ','És az utolsó! Előbb az eddigiek jönnek, aztán ez: '][j-1]+(j>1?uj[1][0].toLowerCase()+uj[1].slice(1):uj[1])};
+  const m=s.m.slice(0,j),poz=[s.alap],ido=[],lepes=[];
+  m.forEach((q,i)=>{for(const[p,mp]of q[1]){poz.push(p);ido.push(mp);lepes.push(i)}ido.push(q[2]);lepes.push(i);if(i<m.length-1)poz.push(s.alap)});
+  GY[`sor${k}${j}`]={f:s.f,hurok:1,poz,ido,lepes:lepes.map(i=>m[i][0]),tart:.3,valt:1,szol:1,sor:s.m.map(q=>q[0]),kesz:j, // szol: a hang a lépések nevét mondja, nem a számolást
+    db:[4,4,4,4,8][j-1],nev:['Első mozdulat','Két mozdulat','Három mozdulat','Mind a négy','Egyben az egész'][j-1],le:s.le[j-1]};
 }});
 const hetSzam=(d=new Date())=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7),hetSora=()=>hetSzam()%SOROK.length;
 // ujra: a második kör gyakorlatai, a levezetés (az utolsó veg darab) előtt; ha nehéz volt a torna, csak egy kör van
@@ -126,7 +149,7 @@ const PR=[
  {nev:'Derék és tartás',mi:'végig ülve',kep:'dol',gy:['vall','menet','nyul','evez','dol','mell','comb','legzes'],ujra:['nyul','evez','box','dol'],veg:3},
  {nev:'Tánc a széken',mi:'vidáman, ülve',kep:'lep',gy:['vall','menet','lep','leptaps','koppint','ringat','csardas','nagytanc','kar','legzes'],ujra:['leptaps','ringat','koppint','csardas','nagytanc'],veg:2},
  {nev:'Fekvő torna',mi:'az ágyon fekve',kep:'fhid',fold:1,gy:['fboka','fcsuszo','fderek','fhid','fterd','fkar','flegzes']},
- {nev:'Mozdulatsor',get mi(){return`ülve. Ezen a héten: ${SOROK[hetSora()].nev}`},get kep(){return['kar','lep','terd','nyul'][hetSora()]},get gy(){const k=hetSora();return['vall','menet',...[1,2,3,4].map(j=>`sor${k}${j}`),'mell','legzes']},get ujra(){const e=`sor${hetSora()}5`;return[e,e]},veg:2},
+ {nev:'Mozdulatsor',get mi(){return`ülve. Ezen a héten: ${SOROK[hetSora()].nev}`},get kep(){return['kar','lep','terd','nyul'][hetSora()]},get gy(){const k=hetSora();return['vall','menet',...[1,2,3,4,5].map(j=>`sor${k}${j}`),'mell','legzes']},get ujra(){return[`sor${hetSora()}5`]},veg:2},
  {nev:'Kéz és láb',mi:'végig ülve, figyelni kell',kep:'kkterd',gy:['vall','menet','kklep','kktaps','kksarok','kkbox','kkterd','kkcsere','kkharom','mell','legzes'],ujra:['kkbox','kkterd','kkcsere','kkharom'],veg:2}
 ];
 // vasárnaptól szombatig, két hét váltakozik (kedd és szombat); láberősítés hétfőn, szerdán, pénteken; a fekvő tornát csak ő választhatja

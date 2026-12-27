@@ -107,7 +107,7 @@ let varo=0,aktiv=0,prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felid
 function kezd(i){prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();all=false;aktiv=0;Naplo.indul(i,P.gy.length);ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
   valt();Naplo.halad(megvolt.size,aktiv);ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
-  $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
+  $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;
   $('elozo').style.visibility=i?'visible':'hidden';
   if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);mond(hivo(),false)}if(all)szunet(false);felirat();
 }
@@ -116,10 +116,12 @@ function felirat(){
   $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?hivo():fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':g.lepes?g.lepes[0]:'Csináljuk együtt!'):'Nagyon jó!';
   $('allapot').classList.toggle('lepes',!all&&fazis==='go'&&!!g.lepes);
   if(fazis!=='go')$('szam').innerHTML='';
+  $('leiras').classList.toggle('sorlista',!!g.sor&&fazis==='go');
+  if(g.sor&&fazis==='go')$('leiras').innerHTML=g.sor.map((s,i)=>`<span class="${i<g.kesz?'':'kesobb'}">${i+1}. ${s}</span>`).join('');else $('leiras').textContent=g.le;
 }
 function szunet(b){all=b;if(b)csend();ebren(!b);felirat()}
 // az „Akkor kezdjük!” után vár egy kicsit, hogy az első szó ne vágja el
-function indit(){lep('go');varo=hang?1.2:0;mond('Akkor kezdjük!');if(g.szol)mond(g.lepes[0]+'.',false)}
+function indit(){lep('go');varo=hang?1.2:0;mond('Akkor kezdjük!');if(g.szol){mond(g.lepes[0]+'.',false);szolt='0'+g.lepes[0]}}
 function lep(f){valt();szolt='';varo=0;fazis=f;t=0;mondva=-1;felirat()}
 $('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){indit()}else if(fazis==='ford'){lep('go');mond('Most a másik lábaddal.')}else szunet(true)};
 $('elozo').onclick=()=>gyak(Math.max(0,ix-1));
@@ -153,7 +155,7 @@ function kor2(most){
       if(g.fordulj&&!felido){felido=true;lep('ford');mond(g.fordulj);return}
       megvolt.add(ix);lep('jo');mond(ix+1<P.gy.length?'Nagyon jó!':'');return}
     rajzol(g,u,n);
-    if(g.lepes){let i=0,v=u;while(i<g.ido.length-1&&v>=g.ido[i])v-=g.ido[i++];if($('allapot').textContent!==g.lepes[i]){$('allapot').textContent=g.lepes[i];if(g.szol&&g.lepes[i]!=='Térd le')mond(g.lepes[i].replace(/!?$/,'.'))}}
+    if(g.lepes){let i=0,v=u;while(i<g.ido.length-1&&v>=g.ido[i])v-=g.ido[i++];if(g.sor)[...$('leiras').children].forEach((e,q)=>e.classList.toggle('most',g.sor[q]===g.lepes[i]));const uj=g.sor&&varo<=0&&szolt!==n+g.lepes[i];if($('allapot').textContent!==g.lepes[i]||uj){$('allapot').textContent=g.lepes[i];szolt=n+g.lepes[i];if(g.szol&&g.lepes[i]!=='Térd le')mond(g.lepes[i].replace(/!?$/,'.'))}}
     if(g.mp){
       const m=Math.ceil(g.tart-(u-o)),bent=u>=o&&u<o+g.tart;
       $('szam').innerHTML=bent?`${m}<small>másodperc</small>`:'';
