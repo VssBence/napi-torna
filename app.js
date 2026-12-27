@@ -189,14 +189,19 @@ document.addEventListener('click',e=>{
 $('kesz').onclick=()=>{csend();ujvirag?viragLap():home()};
 // a nap első tornája után: a mai virág nagyban, a nevével és két érdekességgel; virágonként mindig a következő kettő jön
 let ujvirag=null;
-function viragLap(){
-  const d=new Date(),f=Viragok.faj(d.getFullYear(),d.getMonth(),d.getDate(),Viragok.tiszta(tar.get('napok',[]))),l=TUDAS[f]||[],hol=tar.get('teny',{}),i=hol[f]||0;
-  $('viragkep').innerHTML=Viragok.nagy(f);$('viragnev').textContent=Viragok.nev(f).replace(/^./,c=>c.toUpperCase());$('viragjeles').textContent=ujvirag.jeles;
-  $('viragteny').hidden=!l.length;$('viragteny').querySelectorAll('p').forEach((p,j)=>p.textContent=l.length?l[(i+j)%l.length]:'');
-  if(l.length)tar.set('teny',{...hol,[f]:(i+2)%l.length});
-  ujvirag=null;mutat('virag');
+// regi: egy korábbi nap a kertből ('2026-12-01'); ott minden érdekesség látszik, amit arról a virágról eddig kapott
+function viragLap(regi){
+  const m=regi||nap(new Date()),[e,h,n]=m.split('-').map(Number),napok=Viragok.tiszta(tar.get('napok',[])),f=Viragok.faj(e,h-1,n,napok),l=TUDAS[f]||[],
+    hol=tar.get('teny',{}),i=hol[f]||0,mutatott=regi?l.slice(0,Math.max(2,i)):l.length?[l[i%l.length],l[(i+1)%l.length]]:[]; // i: hány tényt látott már
+  $('viragcimke').textContent=regi?'Kinyílt: '+new Date(e,h-1,n,12).toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric'}):'A mai virágod';
+  $('viragkep').innerHTML=Viragok.nagy(f);$('viragnev').textContent=Viragok.nev(f).replace(/^./,c=>c.toUpperCase());
+  $('viragjeles').textContent=!regi?ujvirag.jeles:Viragok.rang(f)?`${napok.indexOf(m)+1}. tornás napod`:'';
+  $('viragteny').hidden=!l.length;$('viragteny').innerHTML='<h2>Tudtad?</h2>'+mutatott.map(t=>`<p>${t}</p>`).join('');
+  if(!regi&&l.length)tar.set('teny',{...hol,[f]:i+2});
+  $('viragkesz').textContent=regi?'Vissza a kertbe':'Kész';$('viragkesz').onclick=regi?()=>mutat('kert'):home;
+  HATAR.virag[0]=regi?.95:.8;ujvirag=null;mutat('virag'); // hosszú listánál inkább görgessen, mint hogy apró legyen a betű
 }
-$('viragkesz').onclick=home;
+$('kertlap').addEventListener('click',e=>{const b=e.target.closest('[data-nap]');if(b)viragLap(b.dataset.nap)});
 let voltSzunet;
 // a napló rejtett ajtaja: öt gyors koppintás a köszönésre
 let kopp=[];$('koszon').addEventListener('pointerdown',()=>{const m=performance.now();kopp=[...kopp.filter(x=>m-x<3000),m];if(kopp.length>=5){kopp=[];Naplo.rajzol($('naplolap'));mutat('naplo')}});

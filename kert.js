@@ -15,15 +15,15 @@ const Kert=(()=>{
     const ez=ma.slice(0,7),elso=(napok[0]||ma).slice(0,7),kulcs=nap(new Date(ev,ho,1,12)).slice(0,7),mostani=kulcs===ez;
     const nyilt=new Set(napok.filter(s=>s.startsWith(kulcs)).map(s=>+s.slice(8))),n=nyilt.size,faj=i=>Viragok.faj(ev,ho,i,napok),fajok=[...new Set([...nyilt].map(faj))];
     const hossz=new Date(ev,ho+1,0,12).getDate(),eltol=(new Date(ev,ho,1,12).getDay()+6)%7,mai=mostani?most.getDate():0;
-    const mondat=n?`${nagy(ban(ho))} ${mostani?'eddig ':''}${n>1?n:'egy'} napon tornáztál, ${n>1?'ennyi':'egy'} virág nyílt a kertedben.`:mostani?`${nagy(ban(ho))} minden tornás napodon új virág nyílik a kertedben.`:`${nagy(ban(ho))} pihent a kert.`;
+    const mondat=n?`${nagy(ban(ho))} ${mostani?'eddig ':''}${n>1?n:'egy'} virág nyílt. Koppints ${n>1?'egyikre':'rá'}, és olvass róla!`:mostani?`${nagy(ban(ho))} minden tornás napodon új virág nyílik a kertedben.`:`${nagy(ban(ho))} pihent a kert.`;
     const viraga=nyilt.has(mai)?`Ma: <b>${Viragok.nev(faj(mai))}</b>`:fajok.length>1?`<b>${fajok.length}-féle</b> virág`:n?`Virága: <b>${Viragok.nev(fajok[0])}</b>`:'';
     let racs='';
-    for(let i=1;i<=hossz;i++)racs+=`<div class="kert-nap${i===mai?' kert-ma':''}"${i===1?` style="grid-column:${eltol+1}"`:''}><div class="kert-hely">${nyilt.has(i)?`<svg viewBox="0 0 40 54"><use href="#kert-${faj(i)}"/><use href="#kert-cserep${Viragok.rang(faj(i))}${i===mai?'-ma':''}"/></svg>`:''}</div><span>${i}</span></div>`;
+    for(let i=1;i<=hossz;i++){const v=nyilt.has(i),e=v?'button':'div';racs+=`<${e} class="kert-nap${i===mai?' kert-ma':''}"${v?` type="button" data-nap="${kulcs}-${String(i).padStart(2,'0')}" aria-label="${HO[ho]} ${i}. ${Viragok.nev(faj(i))}"`:''}${i===1?` style="grid-column:${eltol+1}"`:''}><div class="kert-hely">${v?`<svg viewBox="0 0 40 54"><use href="#kert-${faj(i)}"/><use href="#kert-cserep${Viragok.rang(faj(i))}${i===mai?'-ma':''}"/></svg>`:''}</div><span>${i}</span></${e}>`}
     const cimke=`${ev}. ${HO[ho]}. `+(n?`Tornás napok: ${[...nyilt].map(i=>`${i}. ${Viragok.nev(faj(i))}`).join(', ')}. `:'')+(mai?`Ma ${HO[ho]} ${mai}. van.`:'');
     doboz.querySelector('.kert-lap').innerHTML=`<p class="kert-mondat">${mondat}</p>
 <div class="kert-fej"><h2>${ev}. ${HO[ho]}</h2><span>${viraga}</span></div>
 <svg class="kert-minta" aria-hidden="true">${CSEREP}${fajok.map(f=>`<symbol id="kert-${f}" viewBox="0 0 40 54">${Viragok.kert(f)}</symbol>`).join('')}</svg>
-<div class="kert-agyas" role="img" aria-label="${cimke}"><div class="kert-hetfej">${'H K Sze Cs P Szo V'.split(' ').map(x=>`<span>${x}</span>`).join('')}</div><div class="kert-racs">${racs}</div></div>`;
+<div class="kert-agyas" role="group" aria-label="${cimke}"><div class="kert-hetfej">${'H K Sze Cs P Szo V'.split(' ').map(x=>`<span>${x}</span>`).join('')}</div><div class="kert-racs">${racs}</div></div>`;
     const[e,k]=doboz.querySelectorAll('.kert-lapoz button');
     e.disabled=kulcs<=elso;k.disabled=kulcs>=ez;
     e.parentNode.hidden=elso===ez;
