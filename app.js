@@ -107,7 +107,8 @@ function gyak(i){
 }
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
-  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?megvar()?hivo():'Nézd meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':'Csináljuk együtt!'):'Nagyon jó!';
+  $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?megvar()?hivo():'Nézd meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':g.lepes?g.lepes[0]:'Csináljuk együtt!'):'Nagyon jó!';
+  $('allapot').classList.toggle('lepes',!all&&fazis==='go'&&!!g.lepes);
   if(fazis!=='go')$('szam').innerHTML='';
 }
 function szunet(b){all=b;if(b)csend();ebren(!b);felirat()}
@@ -131,6 +132,7 @@ function kor2(most){
       if(g.fordulj&&!felido){felido=true;lep('ford');mond(g.fordulj);return}
       megvolt.add(ix);lep('jo');mond(ix+1<P.gy.length?'Nagyon jó!':'');return}
     rajzol(g,u,n);
+    if(g.lepes){let i=0,v=u;while(i<g.ido.length-1&&v>=g.ido[i])v-=g.ido[i++];if($('allapot').textContent!==g.lepes[i])$('allapot').textContent=g.lepes[i]}
     if(g.mp){
       const m=Math.ceil(g.tart-(u-o)),bent=u>=o&&u<o+g.tart;
       $('szam').innerHTML=bent?`${m}<small>másodperc</small>`:'';
