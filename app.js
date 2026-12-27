@@ -4,10 +4,15 @@ const $=id=>document.getElementById(id);
 for(const g of Object.values(GY))if(g.f===oldalrol)for(const q of['lab','kar'])for(const i of[0,1])if(g.poz.some(p=>p[q][i].t))for(const p of g.poz)if(p[q][i].a){
   const h=p.csipo,o=q==='lab'?h:[h[0]+96*Math.sin(p.dol*R),h[1]-96*Math.cos(p.dol*R)+8];p[q][i]={t:vegtag(o,p[q][i],q==='lab'?78:51,q==='lab'?78:48,1)[1]}}
 const osszeg=a=>a.reduce((x,y)=>x+y,0);
-const kor1=g=>2*osszeg(g.ido)+g.tart+(g.mp?1:.5);
+const kor1=g=>2*osszeg(g.ido)+g.tart+(g.mp?1:g.ket?2:.5);
 const olvas=s=>2+s.length*.085;
-const gyIdo=g=>olvas(g.nev+g.le)+4+g.db*kor1(g)*(g.fordulj?2:1)+(g.fordulj?6:0)+3;
-const perc=p=>Math.max(1,Math.round(osszeg(p.gy.map(k=>gyIdo(GY[k])))/60));
+// szint: -2..1, tornánként a „Hogy esett?” válaszokból; a megtartásos gyakorlatok nem változnak, a szédítők pedig nem emelkednek
+const szint=i=>Math.max(-2,Math.min(1,tar.get('szint',{})[i]||0));
+const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.legzes].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
+// az álló gyakorlatok előtt több idő kell, hogy ne siessen a szék mögé
+const helyre=g=>g.allva?8:0;
+const gyIdo=(g,sz)=>olvas(g.nev+g.le)+4+helyre(g)+ism(g,sz)*kor1(g)*(g.fordulj?2:1)+(g.fordulj?10:0)+3;
+const perc=p=>Math.max(1,Math.round(osszeg(p.gy.map(k=>gyIdo(GY[k],szint(PR.indexOf(p)))))/60));
 const csere=p=>{const q={...p,kar:[p.kar[1],p.kar[0]]};if(p.lab)q.lab=[p.lab[1],p.lab[0]];if(p.fej)q.fej=[p.fej[1],p.fej[0]];if('fordul'in p){q.fordul=-p.fordul;q.dol=-p.dol}return q};
 const sima=k=>k*k*(3-2*k);
 function poz(g,t,n){ // t: idő az ismétlésen belül
@@ -16,10 +21,10 @@ function poz(g,t,n){ // t: idő az ismétlésen belül
   while(i<g.ido.length-1&&u>g.ido[i])u-=g.ido[i++];
   return lerp(P[i],P[i+1],sima(Math.min(1,u/g.ido[i])));
 }
-const rajzol=(g,t,n)=>$('figura').innerHTML=g.f(poz(g,t,n));
+const rajzol=(g,t,n)=>{$('figura').innerHTML=g.f(poz(g,t,n));$('figura').style.transform=g.fordulj&&felido?'scaleX(-1)':''};
 
 /* ---------- Tárolás ---------- */
-const tar={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const tar={get(k,d){try{const v=JSON.parse(localStorage.getItem(k))??d;return Array.isArray(d)&&!Array.isArray(v)?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const nap=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function hetNapjai(){const m=new Date(),e=(m.getDay()+6)%7,k=tar.get('napok',[]);return[...Array(7)].map((_,i)=>k.includes(nap(new Date(m.getFullYear(),m.getMonth(),m.getDate()-e+i))))}
 
@@ -39,83 +44,103 @@ function hangGomb(){for(const i of['hang1','hang2'])$(i).textContent=hang?'Hang:
 for(const i of['hang1','hang2'])$(i).onclick=()=>{hang=!hang;tar.set('hang',hang);hangGomb();hang?mond('A hang be van kapcsolva.'):csend()};
 
 /* ---------- Képernyő ébren tartása ---------- */
-let zar=null;
-async function ebren(be){try{if(be&&!zar&&'wakeLock'in navigator){zar=await navigator.wakeLock.request('screen');zar.addEventListener('release',()=>zar=null)}else if(!be&&zar){await zar.release();zar=null}}catch{}}
+let zar=null,kellZar=false,kerem=false;
+async function ebren(be){kellZar=be;if(kerem)return;try{
+  if(be&&!zar&&'wakeLock'in navigator){kerem=true;const z=zar=await navigator.wakeLock.request('screen');z.addEventListener('release',()=>{if(zar===z)zar=null})}
+  if(!kellZar&&zar){const z=zar;zar=null;await z.release()}
+}catch{}finally{kerem=false}}
 
 /* ---------- Képernyők ---------- */
-function mutat(id){for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
+// képernyőváltás után egy pillanatig nem fogad koppintást, hogy a dupla koppintás ne nyomjon meg mást
+let valtas=-1e9;const valt=()=>{valtas=performance.now()};
+document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
+function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);scrollTo(0,0)}
 function home(){
   const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Jó napot!':'Jó estét!';
-  const n=lada('lada'),m=NAPI[new Date().getDay()];
-  $('het').textContent=n?`Ezen a héten ${n} napon tornázott. Minden tornás nap egy virág.`:'Minden nap, amikor tornázik, kinyílik egy virág.';
-  $('indit').innerHTML=`Kezdjük!<small>${PR[m].nev}, kb. ${perc(PR[m])} perc</small>`;$('indit').onclick=()=>kezd(m);
+  const n=lada('lada'),m=tar.get('napok',[]).length?NAPI[new Date().getDay()]:0;
+  $('het').textContent=n?`Ezen a héten ${n} napon tornázott, ennyi virág nyílt ki.`:'Minden tornás nap kinyílik egy virág az ablakban.';
+  $('indit').innerHTML=`Kezdjük!<small>${PR[m].nev}, ${perc(PR[m])} perc</small>`;$('indit').onclick=()=>kezd(m);
   $('masik').innerHTML=PR.map((p,i)=>i===m?'':`<button data-i="${i}"><span>${p.nev}</span><span>${perc(p)} perc</span></button>`).join('');
   hangGomb();mutat('home');
 }
 $('masik').onclick=e=>{const b=e.target.closest('button');if(b)kezd(+b.dataset.i)};
-$('ertem').onclick=()=>{tar.set('elfogadta',true);home()};
+if($('kertgomb')){$('kertgomb').onclick=()=>{Kert.rajzol($('kertlap'));mutat('kert')};$('kertvissza').onclick=home}
+$('ertem').onclick=()=>{tar.set('elfogadta2',true);home()};
 $('bizgomb').onclick=()=>mutat('biz');
 
 /* ---------- Torna ---------- */
-let P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
-function kezd(i){P=PR[i];megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
+// álló helyzet előtt vagy után nem indul magától, hogy ne kelljen sietnie
+const megvar=()=>!!(g.allva||ix&&GY[P.gy[ix-1]].allva);
+let prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
+function kezd(i){prog=i;P=PR[i];megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
-  ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
+  valt();  ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
   $('elozo').style.visibility=i?'visible':'hidden';
-  mond(g.nev+'. '+g.le);if(all)szunet(false);felirat();
+  mond(g.nev+'. '+g.le);if(megvar())mond('Ha a helyén van, nyomja meg a Kezdhetjük gombot.',false);if(all)szunet(false);felirat();
 }
 function felirat(){
-  $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':'Szünet';
-  $('allapot').textContent=all?'Szünet. Pihenjen nyugodtan.':fazis==='elo'?'Nézze meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Forduljon meg nyugodtan.':fazis==='go'?(felido?'Most a másik lába.':'Csinálja velem!'):'Nagyon jó!';
+  $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
+  $('allapot').textContent=all?'Szünet. Pihenjen nyugodtan.':fazis==='elo'?megvar()?'Nem kell sietni. Ha a helyén van, nyomja meg a Kezdhetjük gombot.':'Nézze meg a mozdulatot. Mindjárt kezdjük.':fazis==='ford'?'Lassan forduljon meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábával.':'Csináljuk együtt!'):'Nagyon jó!';
   if(fazis!=='go')$('szam').innerHTML='';
 }
 function szunet(b){all=b;if(b)csend();ebren(!b);felirat()}
-function lep(f){fazis=f;t=0;mondva=-1;felirat()}
-$('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){lep('go');mond('Kezdjük!')}else szunet(true)};
+function lep(f){valt();fazis=f;t=0;mondva=-1;felirat()}
+$('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){lep('go');mond('Kezdjük!')}else if(fazis==='ford'){lep('go');mond('Most a másik lábával.')}else szunet(true)};
 $('elozo').onclick=()=>gyak(Math.max(0,ix-1));
-$('kovetkezo').onclick=()=>tovabb();
+// ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
+$('kovetkezo').onclick=()=>{if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,szint(prog))/2)megvolt.add(ix);tovabb()};
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
 function kor2(most){
   const dt=Math.min(.1,(most-utolso)/1000);utolso=most;fut=requestAnimationFrame(kor2);
   if(all)return;t+=dt;const D=kor1(g);
   if(fazis==='elo'){
     rajzol(g,g.mp?Math.min(t%6,osszeg(g.ido)+.01):t%D,g.mp?0:Math.floor(t/D));
-    const kell=olvas(g.nev+g.le)+3,beszel=hang&&'speechSynthesis'in window&&speechSynthesis.speaking;
-    if(t>kell&&(!beszel||t>kell*1.7)){lep('go');mond('Kezdjük!')}
+    const kell=olvas(g.nev+g.le)+3+helyre(g),beszel=hang&&'speechSynthesis'in window&&speechSynthesis.speaking;
+    if(!megvar()&&t>kell&&(!beszel||t>kell*1.7)){lep('go');mond('Kezdjük!')}
   }else if(fazis==='go'){
     const n=Math.floor(t/D),u=t-n*D,o=osszeg(g.ido);
-    if(n>=g.db){
+    const db=ism(g,szint(prog));
+    if(n>=db){
       if(g.fordulj&&!felido){felido=true;lep('ford');mond(g.fordulj);return}
       megvolt.add(ix);lep('jo');mond(ix+1<P.gy.length?'Nagyon jó!':'');return}
     rajzol(g,u,n);
     if(g.mp){
       const m=Math.ceil(g.tart-(u-o)),bent=u>=o&&u<o+g.tart;
       $('szam').innerHTML=bent?`${m}<small>másodperc</small>`:'';
-      if(bent&&mondva!==n){mondva=n;mond('Tartsa meg.')}
-      if(!bent&&u>=o&&mondva===n&&n+1<g.db){mondva=n+.5;mond(g.valt?'Most a másik oldal.':'Még egyszer.')}
+      if(bent&&mondva!==n){mondva=n;mond('Tartsa meg, és lélegezzen nyugodtan.')}
+      if(!bent&&u>=o&&mondva===n&&n+1<db){mondva=n+.5;mond(g.valt?'Most a másik oldal.':'Még egyszer.')}
     }else{
-      const k=u>=o*.8?n+1:n;$('szam').innerHTML=k?`${k}<small>/ ${g.db}</small>`:'';
+      const k=u>=o*.8?n+1:n;$('szam').innerHTML=k?`${k}<small>/ ${db}</small>`:'';
       if(k>n&&mondva!==n){mondva=n;mond(SZAM[k])}
     }
-  }else if(fazis==='ford'){rajzol(g,0,0);if(t>7)lep('go')}
+  }else if(fazis==='ford')rajzol(g,0,0);
   else{rajzol(g,0,0);if(t>2.5)tovabb()}
 }
 function leall(){cancelAnimationFrame(fut);fut=0;csend();ebren(false)}
 function vege(){
-  leall();const jo=megvolt.size>=P.gy.length/2;
-  if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k.slice(-800))}}
-  lada('lada2');$('vegecim').textContent=jo?'Nagyon ügyes volt!':'Vége a tornának';
-  $('vegeszoveg').textContent=jo?'Kinyílt a mai virága. Igyon egy pohár vizet, és pihenjen egy kicsit.':'Ma sok gyakorlatot átugrott. Ha legalább a felét végigcsinálja, kinyílik a virág.';
-  mutat('vege');if(jo)mond('Nagyon ügyes volt! Igyon egy pohár vizet, és pihenjen egy kicsit.');
+  leall();let uj='';const jo=megvolt.size>=P.gy.length/2;
+  if(jo){const k=tar.get('napok',[]),m=nap(new Date());if(!k.includes(m)){k.push(m);tar.set('napok',k.slice(-4000));uj=typeof Kert==='undefined'?'':Kert.merfoldko(k)}}
+  lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
+  $('vegeszoveg').textContent=jo?'Kinyílt a mai virága. '+(uj?uj+' ':'')+'Igyon pár korty vizet, és pihenjen egy kicsit.':'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálja.';
+  if($('esett')){$('esett').hidden=!jo;$('esettvalasz').textContent=''}
+  mutat('vege');if(jo)mond('Mára megvolt a torna! Igyon pár korty vizet, és pihenjen egy kicsit.');
 }
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#esett button');if(!b)return;
+  const regi=szint(prog),uj=Math.max(-2,Math.min(1,regi+({konnyu:1,nehez:-1}[b.dataset.e]||0)));
+  tar.set('szint',{...tar.get('szint',{}),[prog]:uj});
+  const v=uj>regi?'Köszönöm! Legközelebb egy kicsivel több ismétlés lesz.':uj<regi?'Köszönöm! Legközelebb kevesebb ismétlés lesz.':
+    b.dataset.e==='nehez'?'Köszönöm! Ez már a legrövidebb változat. Nyugodtan tartson közben szünetet.':'Köszönöm! Legközelebb is ennyi ismétlés lesz.';
+  $('esett').hidden=true;$('esettvalasz').textContent=v;mond(v);
+});
 $('kesz').onclick=()=>{csend();home()};
 let voltSzunet;
 $('kilep').onclick=()=>{voltSzunet=all;szunet(true);$('kerdes').showModal()};
 $('folytat').onclick=()=>{$('kerdes').close();szunet(voltSzunet)};
 $('megis').onclick=()=>{$('kerdes').close();leall();home()};
 $('kerdes').oncancel=()=>szunet(voltSzunet);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)szunet(true)}else if(!fut&&$('home').classList.contains('on'))home()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)szunet(true)}else if(!fut&&$('home').classList.contains('on'))home();else if($('kert').classList.contains('on'))Kert.rajzol($('kertlap'))});
 
 /* ---------- Indulás, offline ---------- */
 const appkent=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -125,4 +150,4 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){
   if(!appkent)navigator.serviceWorker.ready.then(()=>$('offline').textContent='Letöltve. Internet nélkül is működik.');
 }
 navigator.storage?.persist?.().catch(()=>{});
-tar.get('elfogadta',false)?home():(hangGomb(),mutat('biz'));
+tar.get('elfogadta2',false)?home():(hangGomb(),mutat('biz'));

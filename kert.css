@@ -1,0 +1,21 @@
+/* Virágoskert */
+.kert-oldal{--kert-v:clamp(34px,calc((100vh - 535px)/6),50px);flex:1;display:flex;flex-direction:column;gap:10px}
+.kert-lap{display:flex;flex-direction:column;gap:8px}
+.kert-mondat{min-height:2.76em}
+.kert-fej{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;border-top:3px solid var(--kek,#1d3678);padding-top:7px}
+.kert-fej h2{font-size:25px}
+.kert-fej span{font-size:19px}
+.kert-minta{position:absolute;width:0;height:0}
+.kert-hetfej,.kert-racs{display:grid;grid-template-columns:repeat(7,1fr);text-align:center}
+.kert-hetfej{font-size:18px;font-weight:700;line-height:1.2;color:var(--kek,#1d3678)}
+/* a hét egy ágyás: a virág a földcsíkon áll, alatta a nap száma */
+.kert-hely{height:var(--kert-v);border-bottom:3px solid var(--vonal,#b9ab91)}
+.kert-hely svg{width:var(--kert-v);height:var(--kert-v);margin:0 auto}
+.kert-nap span{display:block;width:30px;margin:0 auto;font-size:18px;line-height:20px;font-variant-numeric:lining-nums tabular-nums;color:var(--tinta,#14213f)}
+.kert-nap{padding-top:6px}
+.kert-ma .kert-hely{border-color:var(--kek,#1d3678)}
+.kert-ma span{background:var(--kek,#1d3678);color:#fff;font-weight:700}
+.kert-lapoz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.kert-lapoz[hidden]{display:none}
+.kert-lapoz button{font-size:19px;padding:6px 8px}
+.kert-lapoz button:disabled{visibility:hidden}
