@@ -4,20 +4,25 @@ const $=id=>document.getElementById(id);
 for(const g of Object.values(GY))if(g.f===oldalrol)for(const q of['lab','kar'])for(const i of[0,1])if(g.poz.some(p=>p[q][i].t))for(const p of g.poz)if(p[q][i].a){
   const h=p.csipo,o=q==='lab'?h:[h[0]+96*Math.sin(p.dol*R),h[1]-96*Math.cos(p.dol*R)+8];p[q][i]={t:vegtag(o,p[q][i],q==='lab'?78:51,q==='lab'?78:48,1)[1]}}
 const osszeg=a=>a.reduce((x,y)=>x+y,0);
-const kor1=g=>2*osszeg(g.ido)+g.tart+(g.mp?1:g.ket?2:.5);
+const kor1=g=>g.hurok?osszeg(g.ido)+g.tart:2*osszeg(g.ido)+g.tart+(g.mp?1:g.ket?2:.5);
 const olvas=s=>2+s.length*.085;
 // szint: -2..1, tornánként a „Hogy esett?” válaszokból; a megtartásos gyakorlatok nem változnak, a szédítők pedig nem emelkednek
 const szint=i=>Math.max(-2,Math.min(1,tar.get('szint',{})[i]||0));
-const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.legzes,GY.flegzes].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
+const ism=(g,sz)=>{if(g.mp||!sz||(sz>0&&[GY.fej,GY.dol,GY.ringat,GY.legzes,GY.flegzes].includes(g)))return g.db;const n=g.db*(1+.2*sz);return Math.max(2,Math.min(12,g.valt?2*Math.round(n/2):Math.round(n)))};
 // az álló gyakorlatok előtt több idő kell, hogy ne siessen a szék mögé
 const helyre=g=>g.allva||g.var?8:0;
 const gyIdo=(g,sz)=>olvas(g.nev+g.le)+4+helyre(g)+ism(g,sz)*kor1(g)*(g.fordulj?2:1)+(g.fordulj?10:0)+3;
-const perc=p=>Math.max(1,Math.round(osszeg(p.gy.map(k=>gyIdo(GY[k],szint(PR.indexOf(p)))))/60));
+// a kétkörös tornánál az első „Nehéz volt” a második kört veszi el, csak a következő csökkenti az ismétlést
+const ketkor=i=>!!PR[i].ujra&&szint(i)>=0,ismszint=i=>PR[i].ujra&&szint(i)<0?szint(i)+1:szint(i);
+const lista=i=>{const p=PR[i],n=p.gy.length-p.veg;return ketkor(i)?[...p.gy.slice(0,n),...p.ujra,...p.gy.slice(n)]:p.gy};
+const perc=p=>{const i=PR.indexOf(p);return Math.max(1,Math.round((osszeg(lista(i).map(k=>gyIdo(GY[k],ismszint(i))))+(ketkor(i)?30:0))/60))};
 const csere=p=>{const q={...p,kar:[p.kar[1],p.kar[0]]};if(p.lab)q.lab=[p.lab[1],p.lab[0]];if(p.fej)q.fej=[p.fej[1],p.fej[0]];if('fordul'in p){q.fordul=-p.fordul;q.dol=-p.dol}return q};
 const sima=k=>k*k*(3-2*k);
 function poz(g,t,n){ // t: idő az ismétlésen belül
   let P=g.poz;if(g.valt&&n%2)P=P.map(csere);
-  const o=osszeg(g.ido);let u=t<o?t:t<o+g.tart?o:Math.max(0,2*o+g.tart-t),i=0;
+  const o=osszeg(g.ido);
+  if(g.hurok){let i=0;while(i<P.length&&t>=g.ido[i])t-=g.ido[i++];return i<P.length?lerp(P[i],P[(i+1)%P.length],sima(t/g.ido[i])):P[0]}
+  let u=t<o?t:t<o+g.tart?o:Math.max(0,2*o+g.tart-t),i=0;
   while(i<g.ido.length-1&&u>g.ido[i])u-=g.ido[i++];
   return lerp(P[i],P[i+1],sima(Math.min(1,u/g.ido[i])));
 }
@@ -88,15 +93,17 @@ $('bizgomb').onclick=()=>mutat('biz');
 
 /* ---------- Torna ---------- */
 // álló helyzet előtt vagy után nem indul magától, hogy ne kelljen sietnie
-const megvar=()=>!!(g.allva||g.var||ix&&GY[P.gy[ix-1]].allva);
-const hivo=()=>g.allva||g.var?'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.';
+// a második kör előtt is megvárja, így közben pihenhet
+const ujkor=()=>P.kor2===ix;
+const megvar=()=>!!(ujkor()||g.allva||g.var||ix&&GY[P.gy[ix-1]].allva);
+const hivo=()=>ujkor()?'Jöhet a második kör! Ülj le, pihenj egy kicsit, és igyál egy kortyot. Ha mehet tovább, nyomd meg a Kezdhetjük gombot.':g.allva||g.var?'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.':'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.';
 let prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
-function kezd(i){prog=i;P=PR[i];megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
+function kezd(i){prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();all=false;ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
   valt();  ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;$('leiras').textContent=g.le;
   $('elozo').style.visibility=i?'visible':'hidden';
-  mond(g.nev+'. '+g.le);if(megvar())mond(hivo(),false);if(all)szunet(false);felirat();
+  if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);if(megvar())mond(hivo(),false)}if(all)szunet(false);felirat();
 }
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
@@ -105,10 +112,10 @@ function felirat(){
 }
 function szunet(b){all=b;if(b)csend();ebren(!b);felirat()}
 function lep(f){valt();fazis=f;t=0;mondva=-1;felirat()}
-$('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){lep('go');mond('Kezdjük!')}else if(fazis==='ford'){lep('go');mond('Most a másik lábaddal.')}else szunet(true)};
+$('szunet').onclick=()=>{if(all)szunet(false);else if(fazis==='elo'){lep('go');mond('Akkor kezdjük!')}else if(fazis==='ford'){lep('go');mond('Most a másik lábaddal.')}else szunet(true)};
 $('elozo').onclick=()=>gyak(Math.max(0,ix-1));
 // ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
-$('kovetkezo').onclick=()=>{if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,szint(prog))/2)megvolt.add(ix);tovabb()};
+$('kovetkezo').onclick=()=>{if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvolt.add(ix);tovabb()};
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
 function kor2(most){
   const dt=Math.min(.1,(most-utolso)/1000);utolso=most;fut=requestAnimationFrame(kor2);
@@ -116,10 +123,10 @@ function kor2(most){
   if(fazis==='elo'){
     rajzol(g,g.mp?Math.min(t%6,osszeg(g.ido)+.01):t%D,g.mp?0:Math.floor(t/D));
     const kell=olvas(g.nev+g.le)+3+helyre(g),beszel=hang&&'speechSynthesis'in window&&speechSynthesis.speaking;
-    if(!megvar()&&t>kell&&(!beszel||t>kell*1.7)){lep('go');mond('Kezdjük!')}
+    if(!megvar()&&t>kell&&(!beszel||t>kell*1.7)){lep('go');mond('Akkor kezdjük!')}
   }else if(fazis==='go'){
     const n=Math.floor(t/D),u=t-n*D,o=osszeg(g.ido);
-    const db=ism(g,szint(prog));
+    const db=ism(g,ismszint(prog));
     if(n>=db){
       if(g.fordulj&&!felido){felido=true;lep('ford');mond(g.fordulj);return}
       megvolt.add(ix);lep('jo');mond(ix+1<P.gy.length?'Nagyon jó!':'');return}
