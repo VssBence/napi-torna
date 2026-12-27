@@ -150,10 +150,9 @@ $('kerdes').oncancel=()=>szunet(voltSzunet);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)szunet(true)}else if(!fut&&$('home').classList.contains('on'))home();else if($('kert').classList.contains('on'))Kert.rajzol($('kertlap'))});
 
 /* ---------- Indulás, offline ---------- */
-const appkent=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 if('serviceWorker'in navigator&&location.protocol!=='file:'){
   navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(!appkent)navigator.serviceWorker.ready.then(()=>$('offline').textContent='Letöltve. Internet nélkül is működik.');
+  navigator.serviceWorker.ready.then(()=>$('offline').hidden=false);
 }
 navigator.storage?.persist?.().catch(()=>{});
 tar.get('elfogadta2',false)?home():(hangGomb(),mutat('biz'));
