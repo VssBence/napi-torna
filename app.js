@@ -15,7 +15,7 @@ const gyIdo=(g,sz)=>olvas(g.nev+g.le)+4+helyre(g)+ism(g,sz)*kor1(g)*(g.fordulj?2
 // a kétkörös tornánál az első „Nehéz volt” a második kört veszi el, csak a következő csökkenti az ismétlést
 // és az első hét tornás napon még mindenhol csak egy kör van
 const dupla=i=>!!PR[i].ujra&&tar.get('napok',[]).length>=7,ketkor=i=>dupla(i)&&szint(i)>=0,ismszint=i=>dupla(i)&&szint(i)<0?szint(i)+1:szint(i);
-const lista=i=>{const p=PR[i],n=p.gy.length-p.veg;return ketkor(i)?[...p.gy.slice(0,n),...p.ujra,...p.gy.slice(n)]:p.gy};
+const lista=i=>{const p=PR[i],gy=bemelegit(p),n=gy.length-p.veg;return ketkor(i)?[...gy.slice(0,n),...p.ujra,...gy.slice(n)]:gy};
 const perc=p=>{const i=PR.indexOf(p);return Math.max(1,Math.round((osszeg(lista(i).map(k=>gyIdo(GY[k],ismszint(i))))+(ketkor(i)?60:0))/60))};
 const csere=p=>{const q={...p,kar:[p.kar[1],p.kar[0]]};if(p.lab)q.lab=[p.lab[1],p.lab[0]];if(p.fej)q.fej=[p.fej[1],p.fej[0]];if('fordul'in p){q.fordul=-p.fordul;q.dol=-p.dol}return q};
 const sima=k=>k*k*(3-2*k);
@@ -196,14 +196,15 @@ let ujvirag=null;
 // regi: egy korábbi nap a kertből ('2026-12-01'); ott minden érdekesség látszik, amit arról a virágról eddig kapott
 function viragLap(regi){
   const m=regi||nap(new Date()),[e,h,n]=m.split('-').map(Number),napok=Viragok.tiszta(tar.get('napok',[])),f=Viragok.faj(e,h-1,n,napok),l=TUDAS[f]||[],
-    hol=tar.get('teny',{}),i=hol[f]||0,mutatott=regi?l.slice(0,Math.max(2,i)):l.length?[l[i%l.length],l[(i+1)%l.length]]:[]; // i: hány tényt látott már
+    gond=GONDOZAS[f]||[],hol=tar.get('teny',{}),i=hol[f]||0,mutatott=regi?l.slice(0,Math.max(2,i)):l.length?[l[i%l.length],l[(i+1)%l.length]]:[],
+    tipp=regi?gond.slice(0,Math.max(1,Math.ceil(i/2))):gond.length?[gond[(i>>1)%gond.length]]:[]; // i: hány tényt látott már, naponta kettőt; tippből egyet
   $('viragcimke').textContent=regi?'Kinyílt: '+new Date(e,h-1,n,12).toLocaleDateString('hu-HU',{year:'numeric',month:'long',day:'numeric'}):'A mai virágod';
   $('viragkep').innerHTML=Viragok.nagy(f);$('viragnev').textContent=Viragok.nev(f).replace(/^./,c=>c.toUpperCase());
   $('viragjeles').textContent=!regi?ujvirag.jeles:Viragok.rang(f)?`${napok.indexOf(m)+1}. tornás napod`:'';
-  $('viragteny').hidden=!l.length;$('viragteny').innerHTML='<h2>Tudtad?</h2>'+mutatott.map(t=>`<p>${t}</p>`).join('');
+  $('viragteny').hidden=!l.length;$('viragteny').innerHTML='<h2>Tudtad?</h2>'+mutatott.map(t=>`<p>${t}</p>`).join('')+tipp.map((t,q)=>`<p class="tipp">${q?'':'<b>Ha van ilyen virágod:</b> '}${t}</p>`).join('');
   if(!regi&&l.length)tar.set('teny',{...hol,[f]:i+2});
   $('viragkesz').textContent=regi?'Vissza a kertbe':'Kész';$('viragkesz').onclick=regi?()=>mutat('kert'):home;
-  HATAR.virag[0]=regi?.95:.8;ujvirag=null;mutat('virag'); // hosszú listánál inkább görgessen, mint hogy apró legyen a betű
+  HATAR.virag[0]=regi?.95:.64;ujvirag=null;mutat('virag'); // hosszú listánál inkább görgessen, mint hogy apró legyen a betű
 }
 $('kertlap').addEventListener('click',e=>{const b=e.target.closest('[data-nap]');if(b)viragLap(b.dataset.nap)});
 let voltSzunet;

@@ -152,5 +152,12 @@ const PR=[
  {nev:'Mozdulatsor',get mi(){return`ülve. Ezen a héten: ${SOROK[hetSora()].nev}`},get kep(){return['kar','lep','terd','nyul'][hetSora()]},get gy(){const k=hetSora();return['vall','menet',...[1,2,3,4,5].map(j=>`sor${k}${j}`),'mell','legzes']},get ujra(){return[`sor${hetSora()}5`]},veg:2},
  {nev:'Kéz és láb',mi:'végig ülve, figyelni kell',kep:'kkterd',gy:['vall','menet','kklep','kktaps','kksarok','kkbox','kkterd','kkcsere','kkharom','mell','legzes'],ujra:['kkbox','kkterd','kkcsere','kkharom'],veg:2}
 ];
+// bemelegítés: a torna első két helyére minden nap más páros kerül, egy a karnak és egy a lábnak; olyat nem ad, ami aznap úgyis jön
+const BE=[['vall','nyul','evez','kar','box'],['menet','koppint','boka','lep','terd']];
+const bemelegit=(p,d=new Date())=>{
+  if(p.fold)return p.gy;
+  const n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)+1,tobbi=p.gy.slice(2),van=[...tobbi,...p.ujra||[]];
+  const par=BE.map((l,q)=>{for(let j=0;;j++){const k=l[(n*(q+1)+j)%l.length];if(!van.includes(k))return k}});
+  return[...(n%2?par:par.reverse()),...tobbi]};
 // vasárnaptól szombatig, két hét váltakozik (kedd és szombat); láberősítés hétfőn, szerdán, pénteken; a fekvő tornát csak ő választhatja
 const NAPI=[[2,1,5,4,8,1,6],[2,1,3,4,8,1,9]],napiTorna=d=>NAPI[hetSzam(d)%2][d.getDay()];
