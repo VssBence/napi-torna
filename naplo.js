@@ -1,11 +1,12 @@
 /* ---------- Napló: mikor, mit, mennyit. Csak ezen a telefonon marad; öt gyors koppintás nyitja a köszönésen ---------- */
 const Naplo=(()=>{
   let most=null;
-  const ment=()=>{if(!most)return;const l=tar.get('naplo',[]);const i=l.findIndex(e=>e.id===most.id);i<0?l.push(most):l[i]=most;tar.set('naplo',l.slice(-1500))};
+  const ment=()=>{if(!most)return;const l=tar.get('naplo',[]);const i=l.findIndex(e=>e?.id===most.id);i<0?l.push(most):l[i]=most;tar.set('naplo',l.slice(-1500))};
   const indul=(p,n)=>{const d=new Date();most={id:+d,d:nap(d),o:`${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`,p,n,m:0,mp:0};ment()};
-  const halad=(m,mp,vege)=>{if(!most)return;most.m=m;most.mp=Math.round(mp);if(vege)most.v=1;ment()};
+  const halad=(m,mp,vege,n)=>{if(!most)return;if(n)most.n=n;most.m=m;most.mp=Math.round(mp);if(vege)most.v=1;ment()};
   const esett=e=>{if(most){most.e=e;ment()}};
   const kihagy=k=>{if(most&&!most.k?.includes(k)){(most.k??=[]).push(k);ment()}}; // a kihagyott gyakorlatok kulcsai
+  const megtette=k=>{if(most?.k?.includes(k)){most.k=most.k.filter(x=>x!==k);ment()}}; // kihagyta, de aztán mégis megcsinálta
   const HO=['jan.','febr.','márc.','ápr.','máj.','jún.','júl.','aug.','szept.','okt.','nov.','dec.'],HET=['V','H','K','Sze','Cs','P','Szo'];
   const datum=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c,12)};
   const ir=d=>`${HO[d.getMonth()]} ${d.getDate()}.`;
@@ -14,6 +15,7 @@ const Naplo=(()=>{
   const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   let kepcim='';
   async function mentes(){
+    Bemutato.vege(); // a bemutató virága ne kerüljön a mentésbe
     let b;try{b=await Mentes.kep()}catch{return'Nem sikerült a mentés.'}
     URL.revokeObjectURL(kepcim);$('mentkep').src=kepcim=URL.createObjectURL(b);$('mentkep').hidden=false; // ha a megosztás nem indul, innen is elmenthető
     const f=new File([b],`napi-torna-${nap(new Date())}.png`,{type:'image/png'});
@@ -21,13 +23,13 @@ const Naplo=(()=>{
     return'Tartsd az ujjad a képen, és mentsd el a fotók közé.';
   }
   function visszatolt(szoveg){
-    let m;try{m=obj(JSON.parse(szoveg))}catch{return'Ebben a képben nincs mentés.'}
+    Bemutato.vege();let m;try{m=obj(JSON.parse(szoveg))}catch{return'Ebben a képben nincs mentés.'}
     if(m.app!=='napi-torna'||!Array.isArray(m.napok))return'Ebben a képben nincs mentés.';
     const napok=Viragok.tiszta([...tar.get('napok',[]),...m.napok]),v={...obj(m.viragok),...tar.get('viragok',{})},szam=x=>Number.isFinite(x)?x:0;
     tar.set('viragok',Object.fromEntries(Object.entries(v).filter(([d,f])=>napok.includes(d)&&Viragok.mind.includes(f))));
     tar.set('napok',napok);Viragok.rogzit();
     const t=tar.get('teny',{});for(const[f,n]of Object.entries(obj(m.teny)))if(Viragok.mind.includes(f)&&Number.isInteger(n)&&n>=0)t[f]=Math.max(t[f]||0,n);tar.set('teny',t);
-    const sz={};for(const[p,n]of Object.entries(obj(m.szint)))if(PR[p]&&Number.isInteger(n)&&n>=-2&&n<=1)sz[p]=n;tar.set('szint',{...sz,...tar.get('szint',{})});
+    const sz={};for(const[p,n]of Object.entries(obj(m.szint)))if(PR[p]&&Number.isInteger(n)&&n>=-3&&n<=1)sz[p]=n;tar.set('szint',{...sz,...tar.get('szint',{})});if(Array.isArray(m.napok)&&m.napok.length>=7)tar.set('ketkor',true); // a mentett szintek már a két körhöz valók
     const l=new Map();for(const e of[...(Array.isArray(m.naplo)?m.naplo:[]),...tar.get('naplo',[])])
       if(e&&Number.isFinite(e.id)&&PR[e.p]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&/^\d{1,2}:\d\d$/.test(e.o))l.set(e.id,{id:e.id,d:e.d,o:e.o,p:+e.p,n:szam(e.n)||1,m:szam(e.m),mp:szam(e.mp),...(e.v&&{v:1}),...(Object.hasOwn(E,e.e||'')&&{e:e.e}),...(Array.isArray(e.k)&&{k:e.k.filter(k=>typeof k==='string'&&Object.hasOwn(GY,k))})});
     tar.set('naplo',[...l.values()].sort((a,b)=>a.id-b.id).slice(-1500));
@@ -59,10 +61,16 @@ const Naplo=(()=>{
     hova.innerHTML=`<h1>Napló</h1>${elso?`<p>Az utolsó ${ablak} napból <b>${db} napon</b> tornázott. Utoljára: <b>${ota?ota===1?'tegnap':ota+' napja':'ma'}</b>. Leghosszabb kihagyás: <b>${szunet} nap</b>. Összesen <b>${napok.length} nap</b>, ${ir(datum(elso))} óta.</p>`:'<p>Még nincs befejezett torna.</p>'}
 ${honapok.length?`<h2>Hónapok</h2>${tobb(honapok,6,'Korábbi hónapok',ul)}`:''}<h2>Hetek</h2><div>${tobb(hetek,12,'Korábbi hetek')}</div><p class="njel"><i class="jo"></i> megvolt <i class="fel"></i> elkezdte, de a felénél kevesebb</p>
 ${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${kihagyott.length?`<h2>Amit kihagyott</h2>${tobb(kihagyott,5,'A többi',ul)}`:''}${lista.length?`<h2>Alkalmak</h2>${tobb(lista,20,'Korábbi alkalmak',ul)}`:''}
+<h2>Bemutató</h2><p>${Bemutato.megy()?'A bemutató megy: a mai virág torna nélkül nyílt ki.':'Ha meg akarod mutatni valakinek: kinyílik a mai virág torna nélkül, és utána visszaállíthatod.'}</p><button id="bemutato">${Bemutato.megy()?'Visszaállítás':'Mai virág kinyitása'}</button>
+<h2>Verzió</h2><p id="verzio" role="status">Megnézem…</p><button id="frissit" hidden>Frissítés most</button>
 <h2>Biztonsági mentés</h2><p>Ha új telefon lesz, vagy törlődik az app, ebből a képből minden visszatölthető.</p><p id="mentuzenet" role="status">${uzenet}</p><img id="mentkep" alt="A mentés képe" hidden><button id="mentes">Mentés képbe</button><button id="visszatolt">Visszatöltés képből</button><input id="mentfajl" type="file" accept="image/*" hidden>`;
+    $('bemutato').onclick=()=>{if(Bemutato.megy()){Bemutato.vege();rajzol(hova);$('bemutato').scrollIntoView({block:'center'})}else Bemutato.indul()};
+    const v=(t,gomb)=>{if($('verzio')){$('verzio').textContent=t;$('frissit').hidden=!gomb}};
+    Promise.all([Verzio.fut(),Verzio.kint()]).then(([f,k])=>v(!f?'Most nem tudom megállapítani.':!k?`${f}. verzió. Nincs internet, ezért nem tudom, van-e újabb.`:k>f?`${f}. verzió fut, de már van újabb: ${k}.`:`${f}. verzió. Ez a legfrissebb.`,f&&k>f));
+    $('frissit').onclick=async()=>{v('Frissítek, pár másodperc…');if(!await Verzio.frissit())v('Nem sikerült. Próbáld újra, amikor jó az internet.',true)};
     const u=t=>{$('mentuzenet').textContent=t};
     $('mentes').onclick=async()=>u(await mentes());$('visszatolt').onclick=()=>$('mentfajl').click();
     $('mentfajl').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=await Mentes.olvas(f);e.target.value='';if(!m)return u('Ebben a képben nincs mentés. Az eredeti képet válaszd, ne képernyőfotót.');const t=visszatolt(m);rajzol(hova,t);$('mentuzenet').scrollIntoView({block:'center'})};
   }
-  return{indul,halad,esett,kihagy,rajzol,visszatolt};
+  return{indul,halad,esett,kihagy,megtette,rajzol,visszatolt};
 })();

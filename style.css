@@ -42,7 +42,7 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #maicim{font-size:clamp(29px,calc(35px*var(--n,1)),38px);margin:2px 0 5px}
 #masikgomb{width:100%;min-height:max(54px,calc(64px*var(--n,1)))}
 #valaszt{gap:18px}
-#valasztvissza{width:100%;min-height:72px;font-size:24px;margin-top:auto;position:sticky;bottom:max(12px,env(safe-area-inset-bottom))}
+#valasztvissza{width:100%;min-height:72px;font-size:24px;margin-top:auto;position:sticky;bottom:max(12px,env(safe-area-inset-bottom));box-shadow:0 0 0 12px var(--fal)}
 .masik button{width:100%}
 .masik span:last-child{font-weight:500;color:var(--tinta)}
 .also{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:8px;margin-top:auto}
@@ -91,7 +91,7 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #leiras{font-size:clamp(20px,calc((100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom))*.0275),24px);min-height:4.14em}
 #leiras.sorlista{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;font-size:19px;line-height:1.2}
 #leiras.sorlista span{padding:8px 10px;border:1.5px solid var(--vonal);border-radius:7px;font-weight:700;color:var(--kek)}
-#leiras.sorlista .kesobb{border-style:dashed;font-weight:400;opacity:.6}
+#leiras.sorlista .kesobb{border-style:dashed;font-weight:400;opacity:.8}
 #leiras.sorlista .most{background:var(--kek);border-color:var(--kek);color:#fff;opacity:1}
 #allapot{font-size:19px;letter-spacing:-.02em;font-weight:700;color:var(--kek)}
 #allapot.lepes{font:700 30px/1 var(--cim);letter-spacing:0;color:var(--pirosbetu);text-align:center}
@@ -123,6 +123,7 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 
 /* A mai virág */
 #virag{gap:calc(8px*var(--n,1));font-size:calc(21px*var(--n,1));padding-top:env(safe-area-inset-top)}
+#viragcimke,#viragjeles{font-size:max(20px,1em)}
 #viragcimke{text-align:center;margin-top:10px}
 #viragkep{display:block;width:100%;height:calc(500px*var(--n,1) - 200px)}
 #viragnev{text-align:center;font-size:min(calc(42px*var(--n,1)),11vw)}
@@ -132,7 +133,7 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 #viragteny .tipp{border-left:4px solid var(--kek);padding-left:12px}
 #viragteny .tipp b{color:var(--kek)}
 #viragteny[hidden]{display:none}
-#viragteny h2{font-size:calc(25px*var(--n,1))}
+#viragteny h2{font-size:max(23px,calc(25px*var(--n,1)))}
 #viragkesz{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 0 0 12px var(--fal);margin-top:auto;min-height:calc(80px*var(--n,1))}
 #virag.on #viragkep{animation:elo .7s ease-out both}
 #virag.on #viragkep .virag{transform-origin:0 0;animation:kinyilik 2s .35s cubic-bezier(.2,.8,.3,1) both}
