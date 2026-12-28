@@ -60,7 +60,7 @@ Hang.tartalek=gepi;
 document.addEventListener('click',()=>hang&&Hang.feloldas(),true);
 if('speechSynthesis'in window)speechSynthesis.getVoices();
 function hangGomb(){for(const i of['hang1','hang2'])$(i).textContent=hang?'Hang: be':'Hang: ki'}
-for(const i of['hang1','hang2'])$(i).onclick=()=>{hang=!hang;tar.set('hang',hang);hangGomb();hang?mond('A hang be van kapcsolva.'):csend()};
+for(const i of['hang1','hang2'])$(i).onclick=()=>{hang=!hang;tar.set('hang',hang);hangGomb();if(!hang)return csend();mond('A hang be van kapcsolva.');if($('play').classList.contains('on')&&!all&&fazis==='elo')beolvas(false)};
 
 /* ---------- Képernyő ébren tartása ---------- */
 let zar=null,kellZar=false,kerem=false;
@@ -75,7 +75,7 @@ let valtas=-1e9;const valt=()=>{valtas=performance.now()};
 document.addEventListener('click',e=>{if(performance.now()-valtas<600&&!e.target.closest('#kilep,a')){e.stopPropagation();e.preventDefault()}},true);
 function mutat(id){valt();for(const s of document.querySelectorAll('section'))s.classList.toggle('on',s.id===id);kitolt();scrollTo(0,0)}
 // a betű és a kép akkora, amekkora a képernyőre még görgetés nélkül kifér (--n: 1 = alapméret)
-const HATAR={biz:[.86,1.15],home:[.78,1.3],vege:[.84,1.25],virag:[.8,1.3],kert:[.8,1.35]};
+const HATAR={biz:[.86,1.15],home:[.7,1.3],vege:[.84,1.25],virag:[.8,1.3],kert:[.8,1.35]};
 function kitolt(){
   const s=document.querySelector('section.on'),h=s&&HATAR[s.id];if(!h)return;
   let [a,b]=h;const jo=n=>{s.style.setProperty('--n',n);return s.scrollHeight<=innerHeight&&s.offsetHeight<=innerHeight&&s.scrollWidth<=s.clientWidth};
@@ -118,13 +118,14 @@ function gyak(i){
   $('elozo').style.visibility=i?'visible':'hidden';
   if(all){all=false;ebren(true)}jovair();beolvas();felirat();
 }
-function beolvas(){if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);mond(hivo(),false)}}
+function beolvas(vagj=true){const l=[g.nev+'. '+g.le,hivo()];if(ujkor())l.reverse();mond(l[0],vagj);mond(l[1],false)}
 // a naplóból csak akkor kerül ki, ha ugyanazt a kihagyott gyakorlatot csinálta meg, nem a második körbelit
 let kihagyva=new Set();
 function megvan(){megvolt.add(ix);if(kihagyva.delete(ix)&&![...kihagyva].some(j=>P.gy[j]===P.gy[ix]))Naplo.megtette(P.gy[ix])}
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
   $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?hivo():fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':g.lepes?g.lepes[0]:'Csináljuk együtt!'):'Nagyon jó!';
+  document.querySelector('.szinpad').classList.toggle('tukor',!!g.fordulj&&felido);
   $('allapot').classList.toggle('lepes',!all&&fazis==='go'&&!!g.lepes);
   if(fazis!=='go')$('szam').innerHTML='';
   $('leiras').classList.toggle('sorlista',!!g.sor&&fazis==='go');
@@ -242,7 +243,7 @@ let kopp=[];$('koszon').addEventListener('pointerdown',()=>{const m=performance.
 $('naplovissza').onclick=home;
 $('kilep').onclick=()=>{voltSzunet=all;szunet(true);$('kerdes').showModal()};
 $('folytat').onclick=()=>{$('kerdes').close();szunet(voltSzunet)};
-$('megis').onclick=()=>{$('kerdes').close();if(fele()){vege(true);return}Naplo.halad(megvolt.size,aktiv);leall();home()};
+$('megis').onclick=()=>{$('kerdes').close();if(megvolt.size){vege(true);return}Naplo.halad(megvolt.size,aktiv);leall();home()};
 $('kerdes').oncancel=()=>szunet(voltSzunet);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(fut&&!all)fazis==='elo'?csend():szunet(true)}else if(fut&&!all&&fazis==='elo'){ebren(true);beolvas()}else if(!fut&&$('home').classList.contains('on'))home();else if($('kert').classList.contains('on')){Kert.rajzol($('kertlap'));kitolt()}});
 

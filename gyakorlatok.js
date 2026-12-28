@@ -142,7 +142,7 @@ const hetSzam=(d=new Date())=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),
 // ujra: a második kör gyakorlatai, a levezetés (az utolsó veg darab) előtt; ha nehéz volt a torna, csak egy kör van
 const PR=[
  {nev:'Ülő torna',mi:'végig ülve',kep:'terd',gy:['vall','menet','fej','box','kar','terd','boka','legzes']},
- {nev:'Erő és egyensúly',mi:'állva',kep:'oldal',gy:['menet','boka','felall','sarok','hatra','oldal','egyens','legzes'],ujra:['felall','sarok','hatra'],veg:2},
+ {nev:'Erő és egyensúly',mi:'ülve és állva',kep:'oldal',gy:['menet','boka','felall','sarok','hatra','oldal','egyens','legzes'],ujra:['felall','sarok','hatra'],veg:2},
  {nev:'Nyújtás',mi:'lassan, lazítva',kep:'mell',gy:['vall','menet','fej','mell','dol','comb','vadli','legzes']},
  {nev:'Kar és váll',mi:'végig ülve',kep:'hajlit',gy:['vall','menet','evez','hajlit','kar','box','mell','legzes'],ujra:['evez','hajlit','kar','box'],veg:2},
  {nev:'Láb és csípő',mi:'ülve és állva',kep:'guggol',gy:['menet','boka','terd','guggol','hatul','oldal','vadli','legzes'],ujra:['terd','guggol','hatul'],veg:2},

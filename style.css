@@ -83,7 +83,8 @@ button:focus-visible,.gomb:focus-visible{outline:4px solid var(--tinta);outline-
 .szinpad svg{position:absolute;inset:0;height:100%;overflow:visible}
 #oldalt{position:absolute;left:12px;top:12px;width:clamp(104px,30vw,126px);border:2px solid var(--kek);border-radius:7px;background:#f1eadc;overflow:hidden}
 #oldalt[hidden]{display:none}
-.szinpad:has(#oldalt:not([hidden])) .falikep{display:none}
+.szinpad:has(#oldalt:not([hidden])) .falikep,.tukor .falikep{display:none}
+#frissit[hidden]{display:none}
 #oldalt svg{position:static;aspect-ratio:1;height:auto;overflow:hidden}
 #oldalt span{display:block;background:var(--kek);color:#fff;font-size:17px;font-weight:700;line-height:1.45;text-align:center}
 #szam{position:absolute;right:20px;top:12px;font:700 84px/.9 var(--cim);color:var(--piros);font-variant-numeric:lining-nums;text-align:right}
