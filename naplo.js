@@ -29,7 +29,10 @@ const Naplo=(()=>{
     tar.set('viragok',Object.fromEntries(Object.entries(v).filter(([d,f])=>napok.includes(d)&&Viragok.mind.includes(f))));
     tar.set('napok',napok);Viragok.rogzit();
     const t=tar.get('teny',{});for(const[f,n]of Object.entries(obj(m.teny)))if(Viragok.mind.includes(f)&&Number.isInteger(n)&&n>=0)t[f]=Math.max(t[f]||0,n);tar.set('teny',t);
-    const sz={};for(const[p,n]of Object.entries(obj(m.szint)))if(PR[p]&&Number.isInteger(n)&&n>=-3&&n<=1)sz[p]=n;tar.set('szint',{...sz,...tar.get('szint',{})});if(Array.isArray(m.napok)&&m.napok.length>=7)tar.set('ketkor',true); // a mentett szintek már a két körhöz valók
+    const sz={};for(const[p,n]of Object.entries(obj(m.szint)))if(PR[p]&&Number.isInteger(n)&&n>=-3&&n<=1)sz[p]=n;
+    // hét tornás nap alatt és fölött mást jelentenek a szintek (atvalt), ezért előbb közös alapra hozza őket
+    const at=s=>Object.fromEntries(Object.entries(s).map(([p,n])=>[p,PR[p]?.ujra&&n?n-1:n])),mk=m.napok.length>=7,hk=tar.get('ketkor',false),helyi=tar.get('szint',{});
+    tar.set('szint',{...(hk&&!mk?at(sz):sz),...(mk&&!hk?at(helyi):helyi)});if(mk)tar.set('ketkor',true);
     const l=new Map();for(const e of[...(Array.isArray(m.naplo)?m.naplo:[]),...tar.get('naplo',[])])
       if(e&&Number.isFinite(e.id)&&PR[e.p]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&/^\d{1,2}:\d\d$/.test(e.o))l.set(e.id,{id:e.id,d:e.d,o:e.o,p:+e.p,n:szam(e.n)||1,m:szam(e.m),mp:szam(e.mp),...(e.v&&{v:1}),...(Object.hasOwn(E,e.e||'')&&{e:e.e}),...(Array.isArray(e.k)&&{k:e.k.filter(k=>typeof k==='string'&&Object.hasOwn(GY,k))})});
     tar.set('naplo',[...l.values()].sort((a,b)=>a.id-b.id).slice(-1500));
@@ -69,7 +72,7 @@ ${torna?`<h2>Tornák</h2><ul>${torna}</ul>`:''}${kihagyott.length?`<h2>Amit kiha
     Promise.all([Verzio.fut(),Verzio.kint()]).then(([f,k])=>v(!f?'Most nem tudom megállapítani.':!k?`${f}. verzió. Nincs internet, ezért nem tudom, van-e újabb.`:k>f?`${f}. verzió fut, de már van újabb: ${k}.`:`${f}. verzió. Ez a legfrissebb.`,f&&k>f));
     $('frissit').onclick=async()=>{v('Frissítek, pár másodperc…');if(!await Verzio.frissit())v('Nem sikerült. Próbáld újra, amikor jó az internet.',true)};
     const u=t=>{$('mentuzenet').textContent=t};
-    $('mentes').onclick=async()=>u(await mentes());$('visszatolt').onclick=()=>$('mentfajl').click();
+    $('mentes').onclick=async()=>{if(Bemutato.megy()){Bemutato.vege();rajzol(hova);$('mentuzenet').scrollIntoView({block:'center'})}u(await mentes())};$('visszatolt').onclick=()=>$('mentfajl').click();
     $('mentfajl').onchange=async e=>{const f=e.target.files[0];if(!f)return;const m=await Mentes.olvas(f);e.target.value='';if(!m)return u('Ebben a képben nincs mentés. Az eredeti képet válaszd, ne képernyőfotót.');const t=visszatolt(m);rajzol(hova,t);$('mentuzenet').scrollIntoView({block:'center'})};
   }
   return{indul,halad,esett,kihagy,megtette,rajzol,visszatolt};

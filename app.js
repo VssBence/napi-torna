@@ -91,7 +91,7 @@ function home(){
   if(Bemutato.megy()){if(tar.get('bemutato',{}).nap!==nap(new Date()))Bemutato.vege()}else atvalt();
   const o=new Date().getHours();$('koszon').textContent=o<9?'Jó reggelt!':o<18?'Szép napot!':'Szép estét!';
   lada('lada');
-  const k=tar.get('napok',[]),ma=k.includes(nap(new Date())),napi=k.length?napiTorna(new Date()):0,
+  const mn=nap(new Date()),k=tar.get('napok',[]).filter(d=>d!==mn||!Bemutato.megy()),ma=k.includes(mn),napi=k.length?napiTorna(new Date()):0,
     m=ma?(napi===2?0:2):napi; // ha ma már tornázott, csak könnyűt ajánl ráadásnak
   const h=new Date();h.setDate(h.getDate()+1);const hol=napiTorna(h),l=ma?hol:m;
   $('maicimke').textContent=ma?'Mára kész! Holnap:':'A mai tornád:';
@@ -111,7 +111,7 @@ $('bizgomb').onclick=()=>mutat('biz');
 const ujkor=()=>P.kor2===ix;
 const hivo=()=>ujkor()?'Jön a második kör! Ülj le, pihenj, és igyál. Utána nyomd meg a Kezdhetjük, vagy ha mára elég, a Kilépés gombot.':!g.allva&&!g.var&&ix&&GY[P.gy[ix-1]].allva?'Lassan ülj le. Ha kényelmesen ülsz, nyomd meg a Kezdhetjük gombot.':'Ha a helyeden vagy, nyomd meg a Kezdhetjük gombot.';
 let varo=0,aktiv=0,prog=0,P,ix,g,fazis,t,all,mondva,megvolt,utolso=0,fut=0,felido;
-function kezd(i){Bemutato.vege();atvalt();ujvirag=null;prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();all=false;aktiv=0;Naplo.indul(i,P.gy.length);ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
+function kezd(i){Bemutato.vege();atvalt();ujvirag=null;prog=i;P={...PR[i],gy:lista(i),kor2:ketkor(i)?PR[i].gy.length-PR[i].veg:-1};megvolt=new Set();kihagyva=new Set();all=false;aktiv=0;Naplo.indul(i,P.gy.length);ebren(true);mutat('play');gyak(0);utolso=performance.now();cancelAnimationFrame(fut);fut=requestAnimationFrame(kor2)}
 function gyak(i){
   valt();Naplo.halad(megvolt.size,aktiv);ix=i;g=GY[P.gy[i]];fazis='elo';t=0;mondva=-1;felido=false;
   $('hanyadik').textContent=`${i+1} / ${P.gy.length}`;$('nev').textContent=g.nev;
@@ -119,7 +119,9 @@ function gyak(i){
   if(all){all=false;ebren(true)}jovair();beolvas();felirat();
 }
 function beolvas(){if(ujkor()){mond(hivo());mond(g.nev+'. '+g.le,false)}else{mond(g.nev+'. '+g.le);mond(hivo(),false)}}
-function megvan(){megvolt.add(ix);Naplo.megtette(P.gy[ix])}
+// a naplóból csak akkor kerül ki, ha ugyanazt a kihagyott gyakorlatot csinálta meg, nem a második körbelit
+let kihagyva=new Set();
+function megvan(){megvolt.add(ix);if(kihagyva.delete(ix)&&![...kihagyva].some(j=>P.gy[j]===P.gy[ix]))Naplo.megtette(P.gy[ix])}
 function felirat(){
   $('szunet').textContent=all?'Folytatom':fazis==='elo'?'Kezdhetjük':fazis==='ford'?'Megfordultam':'Szünet';
   $('allapot').textContent=all?'Szünet. Pihenj nyugodtan.':fazis==='elo'?hivo():fazis==='ford'?'Lassan fordulj meg. Nem kell sietni.':fazis==='go'?(felido?'Most a másik lábaddal.':g.lepes?g.lepes[0]:'Csináljuk együtt!'):'Nagyon jó!';
@@ -140,7 +142,7 @@ $('kihagy').onclick=()=>{if(fazis==='jo'){tovabb();return}kihagySzunet=all;szune
 const megse=()=>{$('kihagyjam').close();valt();szunet(kihagySzunet)};
 $('megcsinalom').onclick=megse;$('kihagyjam').oncancel=e=>{e.preventDefault();megse()};
 // ha a felénél tovább csinálta, akkor is számít, ha előbb továbblép
-$('kihagyom').onclick=()=>{$('kihagyjam').close();all=kihagySzunet;ebren(true);if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvan();else if(!megvolt.has(ix))Naplo.kihagy(P.gy[ix]);tovabb()};
+$('kihagyom').onclick=()=>{$('kihagyjam').close();all=kihagySzunet;ebren(true);if(felido||fazis==='go'&&!g.fordulj&&t/kor1(g)>=ism(g,ismszint(prog))/2)megvan();else if(!megvolt.has(ix)){kihagyva.add(ix);Naplo.kihagy(P.gy[ix])}tovabb()};
 function tovabb(){ix+1<P.gy.length?gyak(ix+1):vege()}
 // vezényszavak: az első és az utolsó két ismétlésnél „Fel… Le.”, közben számol; a vége előtt „Még kettő!”, „Utolsó!”
 let szolt='';
@@ -188,7 +190,7 @@ function jovair(){
 }
 function vege(korabban){
   // a második kör előtt abbahagyni teljes torna
-  const egykor=korabban&&ujkor()&&fazis==='elo';leall();Naplo.halad(megvolt.size,aktiv,!korabban||egykor,egykor&&PR[prog].gy.length);jovair();const jo=fele(),mar=tar.get('napok',[]).includes(nap(new Date())),
+  const egykor=korabban&&ujkor()&&fazis==='elo';leall();Naplo.halad(egykor?Math.min(megvolt.size,PR[prog].gy.length):megvolt.size,aktiv,!korabban||egykor,egykor&&PR[prog].gy.length);jovair();const jo=fele(),mar=tar.get('napok',[]).includes(nap(new Date())),
     zaro=P.fold?'Fordulj az oldaladra, és lassan ülj fel. Ülj egy kicsit az ágy szélén, mielőtt felállsz.':'Igyál egy kis vizet, és pihenj egy kicsit.';
   lada('lada2');$('vegecim').textContent=jo?'Mára megvolt a torna!':'Vége a tornának';
   $('vegeszoveg').textContent=jo?zaro:(P.fold?zaro+' ':'')+(mar?'Ma már kinyílt a virágod. Ez a torna rövidebb volt, ez sem baj.':'Ma rövidebb volt a torna, ez sem baj. A virág akkor nyílik ki, ha legalább a gyakorlatok felét végigcsinálod.');
@@ -218,14 +220,14 @@ function viragLap(regi){
   $('viragteny').hidden=!l.length;$('viragteny').innerHTML='<h2>Tudtad?</h2>'+mutatott.map(t=>`<p>${t}</p>`).join('')+tipp.map((t,q)=>`<p class="tipp">${q?'':'<b>Ha van ilyen virágod:</b> '}${t}</p>`).join('');
   if(!regi&&l.length)tar.set('teny',{...hol,[f]:i+2});
   $('viragkesz').textContent=regi?'Vissza a kertbe':'Kész';$('viragkesz').onclick=regi?()=>mutat('kert'):home;
-  HATAR.virag[0]=regi?.95:.64;ujvirag=null;mutat('virag'); // hosszú listánál inkább görgessen, mint hogy apró legyen a betű
+  HATAR.virag[0]=regi?.95:.58;ujvirag=null;mutat('virag'); // hosszú listánál inkább görgessen, mint hogy apró legyen a betű
 }
 $('kertlap').addEventListener('click',e=>{const b=e.target.closest('[data-nap]');if(b)viragLap(b.dataset.nap)});
 /* Bemutató (a naplóból): a mai virág torna nélkül is kinyílik, aztán minden visszaáll. Valódi torna indításakor és másnap magától is véget ér. */
 const Bemutato={
   megy:()=>!!tar.get('bemutato',null),
   indul(){
-    const m=nap(new Date()),k=tar.get('napok',[]);if(k.includes(m)){viragLap(m);return}
+    const m=nap(new Date()),k=tar.get('napok',[]);if(k.includes(m)){Kert.rajzol($('kertlap'));viragLap(m);return}
     tar.set('bemutato',{nap:m,teny:tar.get('teny',{})});k.push(m);tar.set('napok',k);Viragok.rogzit();ujvirag={jeles:Kert.merfoldko(k),nap:m};viragLap();
   },
   vege(){
@@ -250,14 +252,15 @@ const szamV=s=>+(/napi-torna-(\d+)/.exec(s)||[])[1]||null;
 const futoV=fetch('verzio').then(r=>r.ok?r.text():'').then(szamV).catch(()=>null);
 const Verzio={
   fut:async()=>await futoV||fetch('verzio').then(r=>r.ok?r.text():'').then(szamV).catch(()=>null),
-  kint:()=>fetch('sw.js?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(szamV).catch(()=>null),
+  kint:()=>fetch('sw.js?'+Date.now(),{cache:'no-store',signal:AbortSignal.timeout?.(8000)}).then(r=>r.ok?r.text():'').then(szamV).catch(()=>null),
   // letölti az újat, és újraindul; false, ha nem sikerült
   async frissit(){
     try{
       const r=await navigator.serviceWorker.getRegistration();await r.update();
       const u=r.installing||r.waiting;
       if(u&&!await new Promise(k=>{const n=()=>{if(u.state==='activated')k(true);else if(u.state==='redundant')k(false)};u.addEventListener('statechange',n);n();setTimeout(()=>k(false),120000)}))return false;
-      location.reload();return true;
+      if($('naplo').classList.contains('on'))location.reload(); // ha közben továbblépett, nem szakítjuk félbe; a következő indulás már az új
+      return true;
     }catch{return false}
   }
 };
